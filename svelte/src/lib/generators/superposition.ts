@@ -207,7 +207,7 @@ export function buildSuperposition(level: number): Built {
 
 /** Practice walks through the method on one circuit: i′ first, then i″, then the total — each with only its own steps. */
 export function generateSuperposition(streak = 0): Problem {
-  const built = buildSuperposition(difficultyLevel(streak));
+  const built = buildSuperposition(difficultyLevel(streak, 'superposition'));
   const [plan, first, second] = built.steps;
   const step = (n: number, steps: string[]): Problem => ({
     ...problemFrom('superposition', 'theorem', { ...built, steps, variants: [built.variants[n]] }),

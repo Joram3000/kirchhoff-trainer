@@ -9,7 +9,7 @@
 
   let { categoryId }: Props = $props();
   let stats = $derived(statsStore.for(categoryId));
-  let level = $derived(difficultyLevel(stats.streak));
+  let level = $derived(difficultyLevel(stats.streak, categoryId));
   let scales = $derived(SCALING_CATEGORIES.includes(categoryId));
 </script>
 
