@@ -1,7 +1,13 @@
-<!-- Shared arrowhead markers referenced by url(#arrowhead-…) from wires and current sources. -->
+<!-- Arrowhead markers for one diagram; ids come from setArrowMarkers in CircuitDiagram. -->
+<script lang="ts">
+  import type { ArrowMarkers } from './markers';
+
+  let { ids }: { ids: ArrowMarkers } = $props();
+</script>
+
 <defs>
   <marker
-    id="arrowhead-neutral"
+    id={ids.neutral}
     viewBox="0 0 10 10"
     refX="7.5"
     refY="5"
@@ -12,7 +18,7 @@
     <path d="M0,0 L10,5 L0,10 Z" class="arrow-fill-neutral" />
   </marker>
   <marker
-    id="arrowhead-accent"
+    id={ids.accent}
     viewBox="0 0 10 10"
     refX="7.5"
     refY="5"

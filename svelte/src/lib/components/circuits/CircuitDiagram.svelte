@@ -2,6 +2,7 @@
   import type { CircuitSpec } from '../../types';
   import { layoutGrid } from '../../svg/grid';
   import ArrowMarkerDefs from './primitives/ArrowMarkerDefs.svelte';
+  import { setArrowMarkers } from './primitives/markers';
   import KclNodeCircuit from './KclNodeCircuit.svelte';
   import KvlLoopCircuit from './KvlLoopCircuit.svelte';
   import SeriesCircuit from './SeriesCircuit.svelte';
@@ -18,12 +19,15 @@
 
   let { circuit }: Props = $props();
 
+  const uid = $props.id();
+  const markers = setArrowMarkers(uid);
+
   // Grid circuits size their own viewBox to fit; the fixed topologies share one canvas.
   let grid = $derived(circuit.kind === 'grid' ? layoutGrid(circuit) : null);
 </script>
 
 <svg viewBox={grid?.viewBox ?? '0 0 380 300'} role="img" aria-label="Schakelschema">
-  <ArrowMarkerDefs />
+  <ArrowMarkerDefs ids={markers} />
   <g>
     {#if grid}
       <GridCircuit layout={grid} />

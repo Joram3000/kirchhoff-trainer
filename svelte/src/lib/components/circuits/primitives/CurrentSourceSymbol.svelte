@@ -1,4 +1,8 @@
 <script lang="ts">
+  import { useArrowMarkers } from './markers';
+
+  const arrowMarker = useArrowMarkers();
+
   interface Props {
     cx: number;
     cy: number;
@@ -23,10 +27,10 @@
           : [cx + a, cy, cx - a, cy],
   );
   let lineClass = $derived(accent ? 'arrow-accent' : 'arrow-neutral');
-  let markerId = $derived(accent ? 'arrowhead-accent' : 'arrowhead-neutral');
+  let marker = $derived(arrowMarker(accent));
 </script>
 
 <circle class="comp" {cx} {cy} {r} />
 <g class={lineClass}>
-  <line {x1} {y1} {x2} {y2} marker-end="url(#{markerId})" />
+  <line {x1} {y1} {x2} {y2} marker-end={marker} />
 </g>
