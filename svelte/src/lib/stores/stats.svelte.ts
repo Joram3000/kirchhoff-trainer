@@ -1,4 +1,4 @@
-import { CATEGORIES } from '../categories';
+import { ALL_CATEGORIES } from '../categories';
 import type { CategoryId, CategoryStats } from '../types';
 
 const STORAGE_KEY = 'kirchhoff-trainer-stats-v1';
@@ -20,7 +20,7 @@ function loadFromStorage(): Partial<Record<CategoryId, CategoryStats>> {
 function createStatsStore() {
   const stored = loadFromStorage();
   const byCategory = $state<Record<CategoryId, CategoryStats>>(
-    Object.fromEntries(CATEGORIES.map((c) => [c.id, stored[c.id] ?? emptyStats()])) as Record<
+    Object.fromEntries(ALL_CATEGORIES.map((c) => [c.id, stored[c.id] ?? emptyStats()])) as Record<
       CategoryId,
       CategoryStats
     >,
@@ -54,8 +54,9 @@ function createStatsStore() {
       byCategory[id].markedMastered = marked;
       persist();
     },
-    resetAll() {
-      for (const c of CATEGORIES) byCategory[c.id] = emptyStats();
+    /** Clears only these categories, e.g. one period's tabs. */
+    reset(ids: CategoryId[]) {
+      for (const id of ids) byCategory[id] = emptyStats();
       persist();
     },
   };

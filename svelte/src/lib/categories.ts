@@ -16,3 +16,20 @@ export const CATEGORIES: CategoryMeta[] = [
   { id: 'max-power', label: 'Maximaal vermogen', accent: 'theorem', group: 'Week E–F · Netwerktheorema’s' },
   { id: 'superposition', label: 'Superpositie', accent: 'theorem', group: 'Week E–F · Netwerktheorema’s' },
 ];
+
+/** Netwerken A, in the order of the homework sheet (Hambley ch. 3 and 5); `group` follows its sections. */
+export const NETA_CATEGORIES: CategoryMeta[] = [
+  { id: 'c-charge', label: 'Lading en energie', accent: 'cap', group: '§3.1–3.3 · Capaciteit' },
+  { id: 'c-dvdt', label: 'i = C·dv/dt', accent: 'cap', group: '§3.1–3.3 · Capaciteit' },
+  { id: 'c-integral', label: 'v uit de i-grafiek', accent: 'cap', group: '§3.1–3.3 · Capaciteit' },
+  { id: 'c-combo', label: 'Serie en parallel', accent: 'cap', group: '§3.1–3.3 · Capaciteit' },
+  { id: 'c-plate', label: 'Vlakke-plaatcondensator', accent: 'cap', group: '§3.1–3.3 · Capaciteit' },
+  { id: 'l-didt', label: 'v = L·di/dt', accent: 'ind', group: '§3.4–3.6 · Inductantie' },
+  { id: 'l-integral', label: 'i uit de v-grafiek', accent: 'ind', group: '§3.4–3.6 · Inductantie' },
+  { id: 'l-combo', label: 'Serie en parallel', accent: 'ind', group: '§3.4–3.6 · Inductantie' },
+  { id: 'sine-read', label: 'Sinusoïde aflezen', accent: 'ac', group: '§5.1 · Sinusoïden' },
+  { id: 'sine-write', label: 'Sinusoïde opstellen', accent: 'ac', group: '§5.1 · Sinusoïden' },
+  { id: 'sine-power', label: 'Effectieve waarde en vermogen', accent: 'ac', group: '§5.1 · Sinusoïden' },
+];
+
+export const ALL_CATEGORIES: CategoryMeta[] = [...CATEGORIES, ...NETA_CATEGORIES];

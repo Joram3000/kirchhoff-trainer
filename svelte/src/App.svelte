@@ -1,12 +1,16 @@
 <script lang="ts">
-  import { CATEGORIES } from './lib/categories';
+  import { CATEGORIES, NETA_CATEGORIES } from './lib/categories';
+  import { PERIODS, periodFromHash } from './lib/periods';
   import { generators } from './lib/generators';
   import { statsStore } from './lib/stores/stats.svelte';
   import { examStore } from './lib/stores/exams.svelte';
+  import { EXAMS } from './lib/exams';
+  import { HOMEWORK_A } from './lib/exams/huiswerkA';
   import { parseAnswer, isWithinTolerance } from './lib/utils/answer';
   import { fmt } from './lib/utils/format';
-  import type { CategoryId, Problem, View } from './lib/types';
+  import type { CategoryId, PeriodId, Problem, View } from './lib/types';
 
+  import PeriodSwitch from './lib/components/ui/PeriodSwitch.svelte';
   import AppHeader from './lib/components/ui/AppHeader.svelte';
   import CategoryTabs from './lib/components/ui/CategoryTabs.svelte';
   import LawLegend from './lib/components/ui/LawLegend.svelte';
@@ -23,15 +27,36 @@
     message: string;
   }
 
-  const initialCategoryId: CategoryId = 'kcl-node';
-  let currentCategoryId = $state<CategoryId>(initialCategoryId);
-  let currentProblem = $state<Problem>(generators[initialCategoryId](statsStore.for(initialCategoryId).streak));
+  const PERIOD_KEY = 'kirchhoff-trainer-period';
+
+  /** The address wins; otherwise the period used last; otherwise the current one, periode 2. */
+  function initialPeriod(): PeriodId {
+    const fromHash = periodFromHash(location.hash);
+    if (fromHash) return fromHash;
+    try {
+      const stored = localStorage.getItem(PERIOD_KEY);
+      if (stored === 'net1' || stored === 'neta') return stored;
+    } catch {
+      // Storage unavailable — fall through to the default.
+    }
+    return 'neta';
+  }
+
+  const startPeriod = initialPeriod();
+  /** Each period remembers its own tab while you look at the other one. */
+  const lastCategory: Record<PeriodId, CategoryId> = { net1: CATEGORIES[0].id, neta: NETA_CATEGORIES[0].id };
+  const startCategory = lastCategory[startPeriod];
+
+  let period = $state<PeriodId>(startPeriod);
+  let meta = $derived(PERIODS[period]);
+  let currentCategoryId = $state<CategoryId>(startCategory);
+  let currentProblem = $state<Problem>(generators[startCategory](statsStore.for(startCategory).streak));
   let solved = $state(false);
   let feedback = $state<Feedback | null>(null);
   let view = $state<View>('practice');
   let theoryOpen = $state(false);
-  /** "C" from "Week C · …", so the theory panel opens at the current exercise's week. */
-  let theoryWeek = $derived(CATEGORIES.find((c) => c.id === currentCategoryId)?.group.split(' · ')[0].replace('Week ', ''));
+  /** "C" from "Week C · …" or "§3.4–3.6" from "§3.4–3.6 · …", so the theory panel opens at the current exercise's section. */
+  let theoryWeek = $derived(meta.categories.find((c) => c.id === currentCategoryId)?.group.split(' · ')[0].replace('Week ', ''));
 
   function show(problem: Problem) {
     currentProblem = problem;
@@ -55,6 +80,35 @@
     newProblem();
   }
 
+  function selectPeriod(next: PeriodId) {
+    if (next === period) return;
+    lastCategory[period] = currentCategoryId;
+    period = next;
+    currentCategoryId = lastCategory[next];
+    if (!PERIODS[next].nav.some((n) => n.id === view)) view = 'practice';
+    newProblem();
+  }
+
+  // The period lives in the address (#periode-1, #periode-2), so each has its own link and Back works.
+  $effect(() => {
+    const onHash = () => {
+      const p = periodFromHash(location.hash);
+      if (p) selectPeriod(p);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  });
+
+  $effect(() => {
+    if (location.hash !== meta.hash) history.replaceState(null, '', meta.hash);
+    document.title = `Kirchhoff Trainer · ${meta.name}`;
+    try {
+      localStorage.setItem(PERIOD_KEY, period);
+    } catch {
+      // Then the next visit just opens the default period.
+    }
+  });
+
   function checkAnswer(raw: string) {
     if (solved) return;
 
@@ -75,14 +129,18 @@
     }
   }
 
+  /** Only the period on screen: clearing periode 2 leaves the periode 1 scores alone, and the other way round. */
   function resetProgress() {
-    statsStore.resetAll();
-    examStore.resetAll();
+    statsStore.reset(meta.categories.map((c) => c.id));
+    examStore.reset((period === 'net1' ? EXAMS : HOMEWORK_A).map((e) => e.id));
   }
 </script>
 
 <div class="app" class:with-theory={theoryOpen}>
+  <PeriodSwitch {period} />
+
   <AppHeader
+    period={meta}
     {view}
     {theoryOpen}
     onNavigate={(v) => (view = v)}
@@ -91,8 +149,8 @@
   />
 
   {#if view === 'practice'}
-    <CategoryTabs categories={CATEGORIES} activeId={currentCategoryId} onSelect={selectCategory} />
-    <LawLegend />
+    <CategoryTabs categories={meta.categories} activeId={currentCategoryId} onSelect={selectCategory} />
+    <LawLegend {period} />
   {/if}
 
   {#if view === 'practice'}
@@ -103,12 +161,39 @@
   {/if}
 
   <!-- Kept mounted so filled-in answers and tweaked values survive a quick look elsewhere. -->
-  <div hidden={view !== 'lab'}>
+  <div hidden={!(period === 'net1' && view === 'lab')}>
     <LabView />
   </div>
 
-  <div hidden={view !== 'exam'}>
-    <ExamView />
+  <div hidden={!(period === 'net1' && view === 'exam')}>
+    <ExamView exams={EXAMS} heading="Tentamenhoek">
+      {#snippet intro()}
+        <p>
+          Oefen zoals op het tentamen: werk alle opgaven uit (op papier of in het kladblok), vul je antwoorden in en laat de
+          toets pas aan het eind nakijken. Daarna zie je per deelvraag het juiste antwoord en de uitwerking.
+        </p>
+        <p class="exam-topics">
+          Tentamenstof (les 7): knooppuntspanning · stroomwet van Kirchhoff · superpositie · Thévenin &amp; Norton · maximum
+          power transfer · vervangingsweerstand — plus vermogen en spanningsdeling uit de oefentoets.
+        </p>
+      {/snippet}
+    </ExamView>
+  </div>
+
+  <div hidden={!(period === 'neta' && view === 'homework')}>
+    <ExamView exams={HOMEWORK_A} heading="Huiswerk periode 2" allLabel="Alle huiswerk">
+      {#snippet intro()}
+        <p>
+          De opgaven van het huiswerkblad, uit <i>Electrical Engineering: Principles &amp; Applications</i> (Hambley),
+          hoofdstuk 3 en §5.1. Werk ze uit op papier, vul je antwoorden in en laat ze aan het eind nakijken. Daarna zie je
+          per deelvraag de uitwerking, en bij de "schets op schaal"-opgaven de grafieken.
+        </p>
+        <p class="exam-topics">
+          Vetgedrukt op het blad (extra belangrijk): P3.45 · P3.62 · P5.3 · P5.5 · P5.8. "Schets"-vragen zijn omgezet in
+          waarden die je uit je schets moet kunnen halen; uitlegvragen zijn meerkeuze.
+        </p>
+      {/snippet}
+    </ExamView>
   </div>
 
   <Scratchpad circuit={view === 'practice' ? currentProblem.circuit : null} accent={currentProblem.accent} />
@@ -118,4 +203,4 @@
   {/if}
 </div>
 
-<TheoryDrawer open={theoryOpen} week={view === 'practice' ? theoryWeek : undefined} onClose={() => (theoryOpen = false)} />
+<TheoryDrawer open={theoryOpen} {period} week={view === 'practice' ? theoryWeek : undefined} onClose={() => (theoryOpen = false)} />

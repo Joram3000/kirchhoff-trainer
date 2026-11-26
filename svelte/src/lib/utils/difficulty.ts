@@ -10,6 +10,8 @@ export const SCALING_CATEGORIES: readonly CategoryId[] = [
   'thevenin',
   'max-power',
   'superposition',
+  'c-combo',
+  'l-combo',
 ];
 
 /** Correct answers in a row per extra level, where it differs from the default of 5. */

@@ -7,7 +7,15 @@
 
   let { accent }: Props = $props();
 
-  const LABELS: Record<Accent, string> = { kcl: 'KCL', kvl: 'KVL', mixed: 'KCL + KVL', theorem: 'Netwerktheorema' };
+  const LABELS: Record<Accent, string> = {
+    kcl: 'KCL',
+    kvl: 'KVL',
+    mixed: 'KCL + KVL',
+    theorem: 'Netwerktheorema',
+    cap: 'Condensator',
+    ind: 'Spoel',
+    ac: 'Sinusoïde',
+  };
 </script>
 
 <span class="law-chip law-{accent}">{LABELS[accent]}</span>

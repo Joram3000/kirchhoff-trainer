@@ -7,6 +7,12 @@ export const R_THICK = 16;
 export const SRC_R = 17;
 export const BOX_LEN = 44;
 export const BOX_THICK = 24;
+/** Capacitor: gap between the plates and half a plate's length. */
+export const CAP_GAP = 8;
+export const CAP_HALF = 12;
+/** Inductor: number of coil turns and the diameter of one. */
+export const COIL_TURNS = 4;
+export const COIL_D = 9;
 const SWITCH_LEN = 44;
 /** Space between a symbol's edge and the text or arrow beside it. */
 const GAP = 8;
@@ -131,7 +137,16 @@ function placeElement(el: GridElement, accent: boolean): PlacedElement {
       break;
     case 'V':
     case 'I':
+    case 'ac':
       half = across = SRC_R;
+      break;
+    case 'C':
+      half = CAP_GAP / 2;
+      across = CAP_HALF;
+      break;
+    case 'L':
+      half = (COIL_TURNS * COIL_D) / 2;
+      across = COIL_D / 2 + 2;
       break;
     case 'box':
       half = BOX_LEN / 2;
@@ -206,8 +221,11 @@ function textBox(t: PlacedText): Box {
   return { x0, y0: base - 11, x1: x0 + w, y1: base + 4 };
 }
 
-/** Resolves a grid spec to pixel positions and a viewBox that fits everything, labels included. */
-export function layoutGrid(spec: GridSpec): GridLayout {
+/**
+ * Resolves a grid spec to pixel positions and a viewBox that fits everything, labels included.
+ * `minWidth` widens small figures to the fixed diagrams' scale; 0 keeps the tight box (for a figure inside a plot).
+ */
+export function layoutGrid(spec: GridSpec, minWidth = MIN_WIDTH): GridLayout {
   const hl = new Set(spec.highlight ?? []);
   const isHl = (id?: string) => id !== undefined && hl.has(id);
 
@@ -281,8 +299,8 @@ export function layoutGrid(spec: GridSpec): GridLayout {
   let x1 = Math.max(...boxes.map((b) => b.x1)) + PAD;
   const y1 = Math.max(...boxes.map((b) => b.y1)) + PAD;
   // Small figures would otherwise be scaled up with oversized text; keep them at the fixed diagrams' scale.
-  if (x1 - x0 < MIN_WIDTH) {
-    const grow = (MIN_WIDTH - (x1 - x0)) / 2;
+  if (x1 - x0 < minWidth) {
+    const grow = (minWidth - (x1 - x0)) / 2;
     x0 -= grow;
     x1 += grow;
   }

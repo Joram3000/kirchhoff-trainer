@@ -1,15 +1,18 @@
 <script lang="ts">
   import { fly } from 'svelte/transition';
+  import type { PeriodId } from '../../types';
   import TheoryView from './TheoryView.svelte';
+  import TheoryNetA from './TheoryNetA.svelte';
 
   interface Props {
     open: boolean;
-    /** Week key like "C" or "E–F": the panel opens at that week's section. */
+    period: PeriodId;
+    /** Section key like "C", "E–F" or "§3.4–3.6": the panel opens at that section. */
     week?: string;
     onClose: () => void;
   }
 
-  let { open, week, onClose }: Props = $props();
+  let { open, period, week, onClose }: Props = $props();
 
   let body: HTMLElement | undefined = $state();
 
@@ -32,11 +35,15 @@
   <!-- Slides over the page without covering it entirely, so the exercise stays usable next to it. -->
   <aside class="theory-drawer" aria-label="Theorie" transition:fly={{ x: 480, duration: 220 }}>
     <header class="theory-drawer-head">
-      <h2>Theorie</h2>
+      <h2>Theorie{period === 'neta' ? ' · periode 2' : ''}</h2>
       <button class="ghost-btn" type="button" onclick={onClose}>Sluiten ✕</button>
     </header>
     <div class="theory-drawer-body" bind:this={body}>
-      <TheoryView />
+      {#if period === 'neta'}
+        <TheoryNetA />
+      {:else}
+        <TheoryView />
+      {/if}
     </div>
   </aside>
 {/if}

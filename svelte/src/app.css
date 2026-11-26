@@ -16,6 +16,12 @@
   --accent-mixed-soft: #ede9fe;
   --accent-theorem: #db2777;
   --accent-theorem-soft: #fce7f3;
+  --accent-cap: #0f766e;
+  --accent-cap-soft: #ccfbf1;
+  --accent-ind: #c2410c;
+  --accent-ind-soft: #ffedd5;
+  --accent-ac: #4f46e5;
+  --accent-ac-soft: #e0e7ff;
   --good: #15803d;
   --bad: #dc2626;
   --wire: #1e2333;
@@ -41,6 +47,12 @@
     --accent-mixed-soft: rgba(192, 132, 252, 0.14);
     --accent-theorem: #f472b6;
     --accent-theorem-soft: rgba(244, 114, 182, 0.14);
+    --accent-cap: #2dd4bf;
+    --accent-cap-soft: rgba(45, 212, 191, 0.14);
+    --accent-ind: #fb923c;
+    --accent-ind-soft: rgba(251, 146, 60, 0.14);
+    --accent-ac: #818cf8;
+    --accent-ac-soft: rgba(129, 140, 248, 0.16);
     --good: #4ade80;
     --bad: #f87171;
     --wire: #c7cfe6;
@@ -66,6 +78,12 @@
   --accent-mixed-soft: rgba(192, 132, 252, 0.14);
   --accent-theorem: #f472b6;
   --accent-theorem-soft: rgba(244, 114, 182, 0.14);
+  --accent-cap: #2dd4bf;
+  --accent-cap-soft: rgba(45, 212, 191, 0.14);
+  --accent-ind: #fb923c;
+  --accent-ind-soft: rgba(251, 146, 60, 0.14);
+  --accent-ac: #818cf8;
+  --accent-ac-soft: rgba(129, 140, 248, 0.16);
   --good: #4ade80;
   --bad: #f87171;
   --wire: #c7cfe6;
@@ -1313,4 +1331,143 @@ footer {
   color: var(--text-dim);
   font-size: 0.76rem;
   padding-top: 8px;
+}
+
+/* ── Netwerken A ──────────────────────────────────────────── */
+.law-cap {
+  background: var(--accent-cap-soft);
+  color: var(--accent-cap);
+}
+.law-ind {
+  background: var(--accent-ind-soft);
+  color: var(--accent-ind);
+}
+.law-ac {
+  background: var(--accent-ac-soft);
+  color: var(--accent-ac);
+}
+.tab-dot.cap,
+.legend-dot.cap {
+  background: var(--accent-cap);
+}
+.tab-dot.ind,
+.legend-dot.ind {
+  background: var(--accent-ind);
+}
+.tab-dot.ac,
+.legend-dot.ac {
+  background: var(--accent-ac);
+}
+.circuit-card.accent-cap {
+  --accent: var(--accent-cap);
+}
+.circuit-card.accent-ind {
+  --accent: var(--accent-ind);
+}
+.circuit-card.accent-ac {
+  --accent: var(--accent-ac);
+}
+
+/* Capacitor plates read better a little heavier than the wires. */
+.circuit-card .comp.plate {
+  stroke-width: 2.75;
+}
+.circuit-card .comp.plate.comp-accent {
+  stroke-width: 3;
+}
+.circuit-card .plate-body {
+  fill: var(--wire);
+}
+.circuit-card .dielectric {
+  fill: var(--accent);
+  fill-opacity: 0.13;
+}
+
+/* Time plots: faint grid, solid zero line, the signal in the accent color. */
+.circuit-card .wave-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.circuit-card .wave-axis {
+  stroke: var(--text-dim);
+  stroke-width: 1.25;
+}
+.circuit-card .wave-trace {
+  stroke: var(--accent);
+  stroke-width: 2.25;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.circuit-card .wave-level {
+  stroke: var(--text-dim);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 4;
+}
+.circuit-card .wave-mark {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.circuit-card .wave-tick,
+.circuit-card .wave-level-text {
+  font-size: 11px;
+  fill: var(--text-dim);
+}
+
+.steps-figure {
+  margin: 4px 0 0;
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.exam-solution {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* Period switch: one page per course period, as real links. */
+.period-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.period-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.period-link:hover {
+  border-color: var(--text-dim);
+}
+.period-link.active {
+  border-color: var(--brand);
+  background: linear-gradient(var(--brand-soft), var(--brand-soft)), var(--surface);
+}
+.period-link:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.period-name {
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.period-link.active .period-name {
+  color: var(--brand);
+}
+.period-scope {
+  font-size: 0.78rem;
+  color: var(--text-dim);
 }

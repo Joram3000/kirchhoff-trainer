@@ -1,17 +1,30 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import type { Exam, ExamQuestion } from '../../types';
-  import { EXAMS } from '../../exams';
   import { examStore } from '../../stores/exams.svelte';
   import { parseAnswer, isWithinTolerance } from '../../utils/answer';
   import ExamQuestionCard from './ExamQuestionCard.svelte';
 
+  interface Props {
+    exams: Exam[];
+    heading: string;
+    /** The explanation under the heading on the overview. */
+    intro: Snippet;
+    /** What to call one set in the buttons, e.g. "toetsen" or "opgaven". */
+    allLabel?: string;
+  }
+
+  let { exams, heading, intro, allLabel = 'Alle toetsen' }: Props = $props();
+
   /** Question and point counts per exam, for the overview tiles. */
-  const SUMMARY = new Map(
-    EXAMS.map((exam) => {
-      const qs = exam.build();
-      const points = qs.flatMap((q) => q.parts).reduce((s, p) => s + p.points, 0);
-      return [exam.id, { questions: qs.length, points }];
-    }),
+  const summaries = $derived(
+    new Map(
+      exams.map((exam) => {
+        const qs = exam.build();
+        const points = qs.flatMap((q) => q.parts).reduce((s, p) => s + p.points, 0);
+        return [exam.id, { questions: qs.length, points }];
+      }),
+    ),
   );
 
   let active = $state<Exam | null>(null);
@@ -61,20 +74,13 @@
 {#if !active}
   <section class="exam-home">
     <div class="card exam-hero">
-      <h2>Tentamenhoek</h2>
-      <p>
-        Oefen zoals op het tentamen: werk alle opgaven uit (op papier of in het kladblok), vul je antwoorden in en laat de
-        toets pas aan het eind nakijken. Daarna zie je per deelvraag het juiste antwoord en de uitwerking.
-      </p>
-      <p class="exam-topics">
-        Tentamenstof (les 7): knooppuntspanning · stroomwet van Kirchhoff · superpositie · Thévenin &amp; Norton · maximum
-        power transfer · vervangingsweerstand — plus vermogen en spanningsdeling uit de oefentoets.
-      </p>
+      <h2>{heading}</h2>
+      {@render intro()}
     </div>
 
     <div class="exam-list">
-      {#each EXAMS as exam (exam.id)}
-        {@const summary = SUMMARY.get(exam.id)!}
+      {#each exams as exam (exam.id)}
+        {@const summary = summaries.get(exam.id)!}
         {@const result = examStore.for(exam.id)}
         <button class="card exam-tile" class:featured={exam.generated} type="button" onclick={() => start(exam)}>
           <span class="exam-tile-title">{exam.title}</span>
@@ -92,7 +98,7 @@
 {:else}
   <section class="exam">
     <div class="exam-bar">
-      <button class="ghost-btn" type="button" onclick={() => (active = null)}>← Alle toetsen</button>
+      <button class="ghost-btn" type="button" onclick={() => (active = null)}>← {allLabel}</button>
       <div class="exam-bar-title">
         <h2>{active.title}</h2>
         <p class="subtitle">{questions.length} opgaven · {maxPoints} punten</p>

@@ -1,7 +1,23 @@
 <script lang="ts">
   import type { GridSpec } from '../../types';
-  import { layoutGrid, richParts, R_THICK, SRC_R, BOX_LEN, BOX_THICK, type PlacedElement, type PlacedText } from '../../svg/grid';
+  import {
+    layoutGrid,
+    richParts,
+    R_THICK,
+    SRC_R,
+    BOX_LEN,
+    BOX_THICK,
+    CAP_GAP,
+    CAP_HALF,
+    COIL_TURNS,
+    COIL_D,
+    type PlacedElement,
+    type PlacedText,
+  } from '../../svg/grid';
   import ResistorSymbol from './primitives/ResistorSymbol.svelte';
+  import CapacitorSymbol from './primitives/CapacitorSymbol.svelte';
+  import InductorSymbol from './primitives/InductorSymbol.svelte';
+  import AcSourceSymbol from './primitives/AcSourceSymbol.svelte';
   import CurrentSourceSymbol from './primitives/CurrentSourceSymbol.svelte';
   import VoltageSourceSymbol from './primitives/VoltageSourceSymbol.svelte';
   import DirectionArrow from './primitives/DirectionArrow.svelte';
@@ -71,6 +87,12 @@
       orientation={p.horizontal ? 'horizontal' : 'vertical'}
       accent={p.accent}
     />
+  {:else if p.el.kind === 'C'}
+    <CapacitorSymbol cx={p.cx} cy={p.cy} horizontal={p.horizontal} gap={CAP_GAP} plate={CAP_HALF} accent={p.accent} />
+  {:else if p.el.kind === 'L'}
+    <InductorSymbol cx={p.cx} cy={p.cy} horizontal={p.horizontal} turns={COIL_TURNS} diameter={COIL_D} accent={p.accent} />
+  {:else if p.el.kind === 'ac'}
+    <AcSourceSymbol cx={p.cx} cy={p.cy} r={SRC_R} accent={p.accent} />
   {:else if p.el.kind === 'V'}
     <VoltageSourceSymbol cx={p.cx} cy={p.cy} r={SRC_R} plus={plusSide(p, p.el.plus)} />
   {:else if p.el.kind === 'I'}

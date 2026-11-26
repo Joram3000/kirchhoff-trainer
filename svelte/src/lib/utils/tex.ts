@@ -29,11 +29,14 @@ export function par(n: number): string {
   return n < 0 ? `(${num(n)})` : num(n);
 }
 
-const UNITS: Record<string, string> = { Ω: '\\Omega', mΩ: '\\mathrm{m}\\Omega', kΩ: '\\mathrm{k}\\Omega', '%': '\\%' };
+const UNITS: Record<string, string> = { Ω: '\\Omega', mΩ: '\\mathrm{m}\\Omega', kΩ: '\\mathrm{k}\\Omega', '%': '\\%', '°': '^\\circ' };
 
-/** A unit as TeX, upright: V, A, W, Ω, mΩ, % … */
+/** A unit as TeX, upright: V, A, W, Ω, mΩ, %, µF, ° … */
 export function unitTex(unit: string): string {
-  return UNITS[unit] ?? `\\mathrm{${unit}}`;
+  if (UNITS[unit]) return UNITS[unit];
+  // The micro sign is a Greek letter in TeX; the rest of the unit stays upright.
+  if (unit.startsWith('µ')) return `\\mu\\mathrm{${unit.slice(1)}}`;
+  return `\\mathrm{${unit}}`;
 }
 
 /** "12,4 V", boxed when it is the answer to the question being asked. */

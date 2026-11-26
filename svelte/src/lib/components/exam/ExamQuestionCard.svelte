@@ -28,9 +28,17 @@
   </header>
 
   <div class="exam-q-body">
-    {#if question.circuit}
+    {#if question.circuit || (results && question.solution)}
       <div class="exam-figure circuit-card accent-{question.accent}">
-        <CircuitDiagram circuit={question.circuit} />
+        {#if question.circuit}
+          <CircuitDiagram circuit={question.circuit} />
+        {/if}
+        {#if results && question.solution}
+          <div class="exam-solution">
+            <p class="circuit-caption">Uitwerking · {question.solution.caption}</p>
+            <CircuitDiagram circuit={question.solution.circuit} />
+          </div>
+        {/if}
       </div>
     {/if}
 

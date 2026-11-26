@@ -3,9 +3,13 @@ import type { ResistorTarget } from './utils/target';
 /**
  * The pedagogical "law" a category exercises — drives accent color and chip
  * label. `theorem` covers the network theorems (Thévenin/Norton,
- * superposition, maximum power transfer).
+ * superposition, maximum power transfer). `cap`, `ind` and `ac` are the
+ * Netwerken A topics: capacitance, inductance and sinusoids.
  */
-export type Accent = 'kcl' | 'kvl' | 'mixed' | 'theorem';
+export type Accent = 'kcl' | 'kvl' | 'mixed' | 'theorem' | 'cap' | 'ind' | 'ac';
+
+/** Course period; each has its own page (tabs, theory, homework). */
+export type PeriodId = 'net1' | 'neta';
 
 export type CategoryId =
   | 'kcl-node'
@@ -20,10 +24,22 @@ export type CategoryId =
   | 'node-voltage'
   | 'thevenin'
   | 'max-power'
-  | 'superposition';
+  | 'superposition'
+  // Netwerken A
+  | 'c-charge'
+  | 'c-dvdt'
+  | 'c-integral'
+  | 'c-combo'
+  | 'c-plate'
+  | 'l-didt'
+  | 'l-integral'
+  | 'l-combo'
+  | 'sine-read'
+  | 'sine-write'
+  | 'sine-power';
 
-/** Top-level section of the app. */
-export type View = 'practice' | 'lab' | 'exam';
+/** Top-level section of the app. `homework` is the Netwerken A book problems. */
+export type View = 'practice' | 'lab' | 'exam' | 'homework';
 
 /** Compass-style position of a branch/side around a circuit's central shape. */
 export type Position = 'boven' | 'rechts' | 'onder' | 'links';
@@ -128,7 +144,12 @@ export type GridElement = {
   polarity?: { plus: 'from' | 'to'; label?: string; side?: Side };
 } & (
   | { kind: 'R' }
+  /** Capacitor (two plates) and inductor (coil). */
+  | { kind: 'C' }
+  | { kind: 'L' }
   | { kind: 'V'; plus: 'from' | 'to' }
+  /** Sinusoidal source: a circle with a sine; + and − go beside it via `polarity`. */
+  | { kind: 'ac' }
   | { kind: 'I'; toward: 'from' | 'to' }
   /** A generic boxed element, e.g. "A" in a KCL network. */
   | { kind: 'box'; name: string }
@@ -176,6 +197,45 @@ export interface GridSpec {
 }
 
 /**
+ * A time plot: one or more stacked panels sharing the time axis, like the
+ * waveform figures in Hambley ch. 3 and 5. Optionally a small circuit (the
+ * element with its reference marks) is drawn to the left of the plots.
+ */
+export interface WavePanel {
+  /** Quantity and unit, mini-markup like the grid labels: "i(t) (mA)". */
+  label: string;
+  /** Piecewise-linear trace in plot units; a jump is two points at the same t. */
+  points: [number, number][];
+  /** Values with a tick label and a faint grid line. */
+  yTicks: number[];
+  /** Text per tick instead of the number, e.g. "V_m". */
+  yTickLabels?: string[];
+  /** A dashed horizontal reference line, e.g. the average power. */
+  level?: { y: number; label: string };
+}
+
+export interface WaveSpec {
+  tLabel: string;
+  tRange: [number, number];
+  tTicks: number[];
+  tTickLabels?: string[];
+  panels: WavePanel[];
+  /** Dashed vertical lines across every panel, e.g. the moment a question asks about. */
+  marks?: { t: number; label?: string }[];
+  figure?: GridSpec;
+}
+
+/** Side view of a parallel-plate capacitor with its dimensions. */
+export interface PlatesSpec {
+  /** Labels beside the dimension arrows; mini-markup. */
+  area: string;
+  gap: string;
+  dielectric: string;
+  /** Optional note under the drawing, e.g. the charge or voltage. */
+  note?: string;
+}
+
+/**
  * Everything a circuit component needs to draw itself, keyed by `kind` so the
  * dispatching component can narrow to the right prop shape per generator.
  */
@@ -188,7 +248,15 @@ export type CircuitSpec =
   | ({ kind: 'node-voltage' } & NodeVoltageSpec)
   | { kind: 'series-vi'; Vs: number; R: number; Is: number; target: ResistorTarget }
   | { kind: 'parallel-vi'; Vs: number; R: number; Is: number; target: ResistorTarget }
-  | ({ kind: 'grid' } & GridSpec);
+  | ({ kind: 'grid' } & GridSpec)
+  | ({ kind: 'wave' } & WaveSpec)
+  | ({ kind: 'plates' } & PlatesSpec);
+
+/** A figure shown with the worked solution, e.g. the asked waveforms drawn to scale. */
+export interface SolutionFigure {
+  caption: string;
+  circuit: CircuitSpec;
+}
 
 /**
  * A fully generated exercise. `question` and `steps` are small trusted HTML
@@ -207,6 +275,7 @@ export interface Problem {
   circuit: CircuitSpec;
   /** A follow-up question on the same circuit, asked next instead of a fresh problem (superposition's steps). */
   next?: Problem;
+  solution?: SolutionFigure;
 }
 
 export interface CategoryStats {
@@ -243,6 +312,8 @@ export interface ExamQuestion {
   intro: string;
   circuit: CircuitSpec | null;
   parts: ExamPart[];
+  /** Shown once the exam is graded, e.g. the "sketch to scale" answers. */
+  solution?: SolutionFigure;
 }
 
 export interface Exam {

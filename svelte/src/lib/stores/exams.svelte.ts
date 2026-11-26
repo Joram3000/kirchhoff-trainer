@@ -37,8 +37,9 @@ function createExamStore() {
       };
       persist();
     },
-    resetAll() {
-      for (const id of Object.keys(byExam)) delete byExam[id];
+    /** Clears only these exams, e.g. one period's homework. */
+    reset(ids: string[]) {
+      for (const id of ids) delete byExam[id];
       persist();
     },
   };
