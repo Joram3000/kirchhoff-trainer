@@ -14,7 +14,7 @@
     theorem: 'Netwerktheorema',
     cap: 'Condensator',
     ind: 'Spoel',
-    ac: 'Sinusoïde',
+    ac: 'Wisselstroom',
   };
 </script>
 

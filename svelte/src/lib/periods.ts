@@ -35,8 +35,8 @@ export const PERIODS: Record<PeriodId, PeriodMeta> = {
   neta: {
     id: 'neta',
     name: 'Periode 2',
-    scope: 'Condensatoren, spoelen en sinusoïden',
-    subtitle: 'Periode 2 — condensatoren, spoelen en sinusoïden (Hambley H3 en H5)',
+    scope: 'Condensatoren, spoelen en wisselstroom',
+    subtitle: 'Periode 2 — condensatoren, spoelen en wisselstroom (Hambley H3 en H5)',
     hash: '#periode-2',
     oldHash: '#netwerken-a',
     categories: NETA_CATEGORIES,

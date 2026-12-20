@@ -114,7 +114,7 @@
 
     const value = parseAnswer(raw);
     if (Number.isNaN(value)) {
-      feedback = { status: 'bad', message: 'Vul eerst een getal in.' };
+      feedback = { status: 'bad', message: currentProblem.choices ? 'Kies eerst een antwoord.' : 'Vul eerst een getal in.' };
       return;
     }
 
@@ -123,7 +123,10 @@
 
     if (correct) {
       solved = true;
-      feedback = { status: 'good', message: `Goed! ${fmt(currentProblem.answer)} ${currentProblem.unit} is correct.` };
+      feedback = {
+        status: 'good',
+        message: currentProblem.choices ? 'Goed, dat klopt!' : `Goed! ${fmt(currentProblem.answer)} ${currentProblem.unit} is correct.`,
+      };
     } else {
       feedback = { status: 'bad', message: 'Nog niet juist. Probeer opnieuw, of bekijk de uitwerking.' };
     }
@@ -185,11 +188,13 @@
       {#snippet intro()}
         <p>
           De opgaven van het huiswerkblad, uit <i>Electrical Engineering: Principles &amp; Applications</i> (Hambley),
-          hoofdstuk 3 en §5.1. Werk ze uit op papier, vul je antwoorden in en laat ze aan het eind nakijken. Daarna zie je
-          per deelvraag de uitwerking, en bij de "schets op schaal"-opgaven de grafieken.
+          hoofdstuk 3 en 5. Werk ze uit op papier, vul je antwoorden in en laat ze aan het eind nakijken. Daarna zie je
+          per deelvraag de uitwerking, en bij de "schets op schaal"-opgaven de grafieken en fasordiagrammen.
         </p>
         <p class="exam-topics">
-          Vetgedrukt op het blad (extra belangrijk): P3.45 · P3.62 · P5.3 · P5.5 · P5.8. "Schets"-vragen zijn omgezet in
+          Vetgedrukt op het blad (extra belangrijk): P3.45 · P3.62 · P5.3 · P5.5 · P5.8 · P5.21 · P5.26 · P5.33 ·
+          P5.37 · P5.38 · P5.40 · P5.45 · P5.48 · P5.50 · P5.54 · P5.69 · P5.76 · P5.79 · P5.80 · P5.87 · P5.89 · P5.90 ·
+          P5.92. "Schets"-vragen zijn omgezet in
           waarden die je uit je schets moet kunnen halen; uitlegvragen zijn meerkeuze.
         </p>
       {/snippet}

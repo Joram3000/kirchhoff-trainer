@@ -12,6 +12,12 @@ export const SCALING_CATEGORIES: readonly CategoryId[] = [
   'superposition',
   'c-combo',
   'l-combo',
+  'ph-sum',
+  'ac-series',
+  'ac-parallel',
+  'ac-node',
+  'ac-thevenin',
+  'ac-maxpower',
 ];
 
 /** Correct answers in a row per extra level, where it differs from the default of 5. */

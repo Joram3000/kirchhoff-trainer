@@ -1415,6 +1415,33 @@ footer {
   fill: var(--text-dim);
 }
 
+/* Phasor diagrams: voltages and currents in their own colors, like the KVL/KCL tones elsewhere. */
+.circuit-card .phasor {
+  --phasor: var(--wire);
+}
+.circuit-card .phasor-voltage {
+  --phasor: var(--accent-kvl);
+}
+.circuit-card .phasor-current {
+  --phasor: var(--accent-kcl);
+}
+.circuit-card .phasor line {
+  stroke: var(--phasor);
+  stroke-width: 2.25;
+}
+.circuit-card .phasor polygon {
+  fill: var(--phasor);
+}
+.circuit-card .phasor text {
+  fill: var(--phasor);
+  font-weight: 600;
+}
+.circuit-card .phasor-arc {
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-width: 1.25;
+}
+
 .steps-figure {
   margin: 4px 0 0;
   padding: 12px;
@@ -1470,4 +1497,15 @@ footer {
 .period-scope {
   font-size: 0.78rem;
   color: var(--text-dim);
+}
+
+/* Multiple choice in the practice view: the options with the check button under them. */
+.choice-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.choice-form .choice-list {
+  width: 100%;
 }

@@ -17,6 +17,11 @@ import { generateCapDvdt, generateCapIntegral, generateIndDidt, generateIndInteg
 import { generateCapCombo, generateIndCombo } from './neta/combos';
 import { generateCapPlate } from './neta/plate';
 import { generateSineRead, generateSineWrite, generateSinePower } from './neta/sinusoid';
+import { generatePhasorConvert, generatePhasorSum } from './neta/phasors';
+import { generateImpedance, generateIdentify } from './neta/impedance';
+import { generateAcSeries, generateAcParallel, generateAcNode } from './neta/acCircuits';
+import { generateAcPower, generateAcSources } from './neta/acPower';
+import { generateAcThevenin, generateAcMaxPower } from './neta/acThevenin';
 
 export const generators: Record<CategoryId, (streak: number) => Problem> = {
   'kcl-node': generateKclNode,
@@ -43,4 +48,15 @@ export const generators: Record<CategoryId, (streak: number) => Problem> = {
   'sine-read': generateSineRead,
   'sine-write': generateSineWrite,
   'sine-power': generateSinePower,
+  'ph-convert': generatePhasorConvert,
+  'ph-sum': generatePhasorSum,
+  'z-element': generateImpedance,
+  'z-identify': generateIdentify,
+  'ac-series': generateAcSeries,
+  'ac-parallel': generateAcParallel,
+  'ac-node': generateAcNode,
+  'ac-power': generateAcPower,
+  'ac-sources': generateAcSources,
+  'ac-thevenin': generateAcThevenin,
+  'ac-maxpower': generateAcMaxPower,
 };

@@ -12,7 +12,7 @@
   {#if period === 'neta'}
     <span><span class="legend-dot cap"></span>Condensator</span>
     <span><span class="legend-dot ind"></span>Spoel</span>
-    <span><span class="legend-dot ac"></span>Sinusoïde</span>
+    <span><span class="legend-dot ac"></span>Wisselstroom</span>
   {:else}
     <span><span class="legend-dot kcl"></span>KCL</span>
     <span><span class="legend-dot kvl"></span>KVL</span>

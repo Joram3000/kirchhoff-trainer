@@ -30,6 +30,17 @@ export const NETA_CATEGORIES: CategoryMeta[] = [
   { id: 'sine-read', label: 'Sinusoïde aflezen', accent: 'ac', group: '§5.1 · Sinusoïden' },
   { id: 'sine-write', label: 'Sinusoïde opstellen', accent: 'ac', group: '§5.1 · Sinusoïden' },
   { id: 'sine-power', label: 'Effectieve waarde en vermogen', accent: 'ac', group: '§5.1 · Sinusoïden' },
+  { id: 'ph-convert', label: 'Fasoren lezen en schrijven', accent: 'ac', group: '§5.2–5.3 · Fasoren en impedantie' },
+  { id: 'ph-sum', label: 'Fasoren optellen', accent: 'ac', group: '§5.2–5.3 · Fasoren en impedantie' },
+  { id: 'z-element', label: 'Impedantie van L en C', accent: 'ac', group: '§5.2–5.3 · Fasoren en impedantie' },
+  { id: 'z-identify', label: 'Element herkennen', accent: 'ac', group: '§5.2–5.3 · Fasoren en impedantie' },
+  { id: 'ac-series', label: 'Serieschakeling', accent: 'ac', group: '§5.4 · Netwerken met fasoren' },
+  { id: 'ac-parallel', label: 'Parallelschakeling', accent: 'ac', group: '§5.4 · Netwerken met fasoren' },
+  { id: 'ac-node', label: 'Knooppuntspanning', accent: 'ac', group: '§5.4 · Netwerken met fasoren' },
+  { id: 'ac-power', label: 'Vermogen van een belasting', accent: 'ac', group: '§5.5 · Vermogen bij wisselstroom' },
+  { id: 'ac-sources', label: 'Vermogen van bronnen', accent: 'ac', group: '§5.5 · Vermogen bij wisselstroom' },
+  { id: 'ac-thevenin', label: 'Thévenin & Norton', accent: 'ac', group: '§5.6 · Thévenin en Norton' },
+  { id: 'ac-maxpower', label: 'Maximaal vermogen', accent: 'ac', group: '§5.6 · Thévenin en Norton' },
 ];
 
 export const ALL_CATEGORIES: CategoryMeta[] = [...CATEGORIES, ...NETA_CATEGORIES];

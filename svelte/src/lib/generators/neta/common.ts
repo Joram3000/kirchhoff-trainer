@@ -17,6 +17,12 @@ export interface Ask {
   answer: number;
   steps: string[];
   highlight?: string[];
+  /** Overrides the 2 % rule, e.g. for angles. */
+  tolerance?: number;
+  /** Multiple choice: `answer` is the index of the right one. */
+  choices?: string[];
+  /** Asked next, about the same situation. */
+  next?: Ask;
 }
 
 /** One generated situation (circuit, waveform, …) with every question that can be asked about it. */
@@ -48,10 +54,12 @@ export function toProblem(categoryId: CategoryId, accent: Accent, s: Scenario, a
     question: ask.question,
     unit: ask.unit,
     answer: clean(ask.answer),
-    tolerance: relTolerance(ask.answer),
+    tolerance: ask.choices ? 0 : (ask.tolerance ?? relTolerance(ask.answer)),
+    choices: ask.choices,
     steps: [...s.steps, ...ask.steps],
     circuit,
     solution: s.solution,
+    next: ask.next && toProblem(categoryId, accent, s, ask.next),
   };
 }
 

@@ -26,14 +26,18 @@ src/
                                 labels and arrows, and fits the viewBox around everything
     svg/wave.ts                Layout for time plots: stacked v/i/p/w panels sharing a time axis,
                                 optionally with the element's circuit beside them
+    svg/phasor.ts              Layout for phasor diagrams and power triangles
     generators/                One pure function per exercise type; no DOM, fully unit-testable.
                                 Each returns a Problem: question text, answer, tolerance, worked
                                 steps, and a CircuitSpec describing what to draw.
       built.ts                  For the newer generators: one circuit with all its questions
                                 (`Built`), turned into a practice Problem or a multi-part exam question.
-      neta/                     Netwerken A (Hambley ch. 3 and §5.1). Answers keep significant digits
+      neta/                     Netwerken A (Hambley ch. 3 and §5.1–5.6). Answers keep significant digits
                                 and SI prefixes (pF … kW) and are checked within 2 %. waveforms.ts
-                                treats C and L as one problem with v and i swapped.
+                                treats C and L as one problem with v and i swapped. The phasor
+                                exercises (§5.2–5.6) share acCommon.ts; phasorKit.ts holds the
+                                figures they have in common with the homework. A Problem with
+                                `choices` is multiple choice.
     utils/tex.ts               Worked steps write math as TeX between \( \) (inline) or \[ \] (own
                                 line); `m`/`d` tagged templates build it, KaTeX renders it.
     utils/calc.ts              Safe expression evaluator behind the scratchpad's "type = and get the result".
@@ -41,7 +45,8 @@ src/
                                 node voltages, branch currents, KCL per node and KVL per loop.
     exams/                     The exam corner: the course's oefentoets, the week G exam questions,
                                 Hambley problems from weeks E/F (fixed), and a generated proeftoets.
-                                huiswerkA.ts holds the Netwerken A homework sheet up to P5.9.
+                                huiswerkA.ts holds the Netwerken A homework sheet: chapter 3 and §5.1
+                                itself, §5.2–5.6 in huiswerkAFasoren/Schakelingen/Vermogen.ts.
     stores/stats.svelte.ts     Svelte 5 runes store: per-category attempt/streak stats,
                                 persisted to localStorage.
     stores/exams.svelte.ts     Best/last score per exam, persisted to localStorage.

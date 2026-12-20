@@ -1,32 +1,19 @@
-import type { Exam, ExamPart, ExamQuestion, GridSpec, WavePanel, WaveSpec } from '../types';
+import type { Exam, ExamQuestion, GridSpec } from '../types';
 import { d, m } from '../utils/tex';
-import { choice, grid } from './helpers';
-import { relTolerance, elementFigure, acResistorFigure, boxed, n, clean, normDeg } from '../generators/neta/common';
+import { choice, grid, num, sampled, wave } from './helpers';
+import { elementFigure, acResistorFigure, boxed, n, clean, normDeg } from '../generators/neta/common';
 import { givenPanel, waveSolution, type Seg } from '../generators/neta/waveforms';
 import { cosine, powerPanels } from '../generators/neta/sinusoid';
+import { PHASORS } from './huiswerkAFasoren';
+import { AC_CIRCUITS } from './huiswerkASchakelingen';
+import { AC_POWER, AC_THEVENIN } from './huiswerkAVermogen';
 
 /**
- * The Netwerken A homework sheet up to §5.1: Hambley problems P3.1–P3.65 and
- * P5.3–P5.9, figures redrawn. "Sketch to scale" questions become the values
+ * The Netwerken A homework sheet: Hambley problems P3.1–P3.65 and P5.3–P5.9
+ * here, §5.2–5.6 in the huiswerkA* files beside it; figures redrawn. "Sketch to scale" questions become the values
  * you read off a correct sketch, with the sketch itself shown after grading;
  * the explain-questions are multiple choice.
  */
-
-/** A numeric part, checked within 2 % (the values here span pF to kW). */
-function num(label: string, question: string, unit: string, answer: number, points: number, steps: string[]): ExamPart {
-  return { label, question, unit, answer: clean(answer), tolerance: Math.max(relTolerance(answer), answer === 0 ? 0.005 : 0), points, steps };
-}
-
-const wave = (spec: WaveSpec) => ({ kind: 'wave' as const, ...spec });
-
-/** A sampled panel of f(t) on [0, end]. */
-function sampled(label: string, f: (t: number) => number, end: number, yTicks: number[]): WavePanel {
-  const points = Array.from({ length: 201 }, (_, j): [number, number] => {
-    const t = (end * j) / 200;
-    return [clean(t), clean(f(t))];
-  });
-  return { label, points, yTicks };
-}
 
 // ── §3.1–3.3 · Capaciteit ──────────────────────────────────────────
 
@@ -794,6 +781,30 @@ export const HOMEWORK_A: Exam[] = [
     title: '§5.1 · Sinusoïden',
     description: 'P5.3, P5.4, P5.5, P5.7, P5.8, P5.9.',
     build: () => SINUSOIDS,
+  },
+  {
+    id: 'hw-a-phasor',
+    title: '§5.2–5.3 · Fasoren en impedantie',
+    description: 'P5.21, P5.22, P5.23, P5.24, P5.26, P5.27, P5.28, P5.31, P5.32, P5.33, P5.34, P5.35, P5.37, P5.38.',
+    build: () => PHASORS,
+  },
+  {
+    id: 'hw-a-accircuit',
+    title: '§5.4 · Netwerken met fasoren',
+    description: 'P5.40, P5.41, P5.42, P5.45, P5.46, P5.48, P5.49, P5.50, P5.51, P5.52, P5.54, P5.55.',
+    build: () => AC_CIRCUITS,
+  },
+  {
+    id: 'hw-a-acpower',
+    title: '§5.5 · Vermogen bij wisselstroom',
+    description: 'P5.62, P5.63, P5.64, P5.65, P5.66, P5.68, P5.69, P5.76, P5.78, P5.79, P5.80. (Complex vermogen nog niet.)',
+    build: () => AC_POWER,
+  },
+  {
+    id: 'hw-a-acthevenin',
+    title: '§5.6 · Thévenin en Norton',
+    description: 'P5.82, P5.86, P5.87, P5.88, P5.89, P5.90, P5.92.',
+    build: () => AC_THEVENIN,
   },
 ];
 

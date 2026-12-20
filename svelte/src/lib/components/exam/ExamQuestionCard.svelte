@@ -17,6 +17,7 @@
 
   let { question, keyPrefix, answers, results, onAnswer }: Props = $props();
 
+  let solutions = $derived([question.solution ?? []].flat());
   let points = $derived(question.parts.reduce((sum, p) => sum + p.points, 0));
 </script>
 
@@ -28,16 +29,18 @@
   </header>
 
   <div class="exam-q-body">
-    {#if question.circuit || (results && question.solution)}
+    {#if question.circuit || (results && solutions.length > 0)}
       <div class="exam-figure circuit-card accent-{question.accent}">
         {#if question.circuit}
           <CircuitDiagram circuit={question.circuit} />
         {/if}
-        {#if results && question.solution}
-          <div class="exam-solution">
-            <p class="circuit-caption">Uitwerking · {question.solution.caption}</p>
-            <CircuitDiagram circuit={question.solution.circuit} />
-          </div>
+        {#if results}
+          {#each solutions as solution, si (si)}
+            <div class="exam-solution">
+              <p class="circuit-caption">Uitwerking · {solution.caption}</p>
+              <CircuitDiagram circuit={solution.circuit} />
+            </div>
+          {/each}
         {/if}
       </div>
     {/if}

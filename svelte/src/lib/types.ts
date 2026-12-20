@@ -36,7 +36,18 @@ export type CategoryId =
   | 'l-combo'
   | 'sine-read'
   | 'sine-write'
-  | 'sine-power';
+  | 'sine-power'
+  | 'ph-convert'
+  | 'ph-sum'
+  | 'z-element'
+  | 'z-identify'
+  | 'ac-series'
+  | 'ac-parallel'
+  | 'ac-node'
+  | 'ac-power'
+  | 'ac-sources'
+  | 'ac-thevenin'
+  | 'ac-maxpower';
 
 /** Top-level section of the app. `homework` is the Netwerken A book problems. */
 export type View = 'practice' | 'lab' | 'exam' | 'homework';
@@ -236,6 +247,28 @@ export interface PlatesSpec {
 }
 
 /**
+ * A phasor diagram: arrows in the complex plane. Voltages and currents are
+ * each drawn to their own scale, as in the book.
+ */
+export interface PhasorSpec {
+  phasors: {
+    /** Mini-markup like the grid labels: "V_s". */
+    label: string;
+    /** Tip (and optionally tail) as [real, imaginary]. */
+    to: Pt;
+    from?: Pt;
+    tone: 'voltage' | 'current' | 'neutral';
+    /** Label halfway the arrow instead of at its tip (power triangles); `flip` picks the other side. */
+    labelAt?: 'tip' | 'side';
+    flip?: boolean;
+  }[];
+  /** Angle marks between two directions (degrees), at `r` px from the origin. */
+  arcs?: { from: number; to: number; r: number; label: string }[];
+  /** False leaves the axes out, for a power triangle. */
+  axes?: boolean;
+}
+
+/**
  * Everything a circuit component needs to draw itself, keyed by `kind` so the
  * dispatching component can narrow to the right prop shape per generator.
  */
@@ -250,7 +283,8 @@ export type CircuitSpec =
   | { kind: 'parallel-vi'; Vs: number; R: number; Is: number; target: ResistorTarget }
   | ({ kind: 'grid' } & GridSpec)
   | ({ kind: 'wave' } & WaveSpec)
-  | ({ kind: 'plates' } & PlatesSpec);
+  | ({ kind: 'plates' } & PlatesSpec)
+  | ({ kind: 'phasor' } & PhasorSpec);
 
 /** A figure shown with the worked solution, e.g. the asked waveforms drawn to scale. */
 export interface SolutionFigure {
@@ -273,6 +307,8 @@ export interface Problem {
   tolerance: number;
   steps: string[];
   circuit: CircuitSpec;
+  /** Makes it multiple choice; `answer` is then the index of the right one (as in `ExamPart`). */
+  choices?: string[];
   /** A follow-up question on the same circuit, asked next instead of a fresh problem (superposition's steps). */
   next?: Problem;
   solution?: SolutionFigure;
@@ -312,8 +348,8 @@ export interface ExamQuestion {
   intro: string;
   circuit: CircuitSpec | null;
   parts: ExamPart[];
-  /** Shown once the exam is graded, e.g. the "sketch to scale" answers. */
-  solution?: SolutionFigure;
+  /** Shown once the exam is graded, e.g. the "sketch to scale" answers or a phasor diagram. */
+  solution?: SolutionFigure | SolutionFigure[];
 }
 
 export interface Exam {

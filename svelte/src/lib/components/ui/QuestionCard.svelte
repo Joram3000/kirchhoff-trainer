@@ -3,6 +3,7 @@
   import { renderMath } from '../../utils/tex';
   import LawChip from './LawChip.svelte';
   import AnswerForm from './AnswerForm.svelte';
+  import ChoiceForm from './ChoiceForm.svelte';
   import FeedbackBanner from './FeedbackBanner.svelte';
   import StepsPanel from './StepsPanel.svelte';
   import ProgressLine from './ProgressLine.svelte';
@@ -27,7 +28,11 @@
   <LawChip accent={problem.accent} />
   <!-- The question is a trusted HTML fragment generated internally (only <sub>), never user input. -->
   <p class="question-text">{@html renderMath(problem.question)}</p>
-  <AnswerForm resetKey={problem} unit={problem.unit} disabled={solved} onSubmit={onCheck} />
+  {#if problem.choices}
+    <ChoiceForm resetKey={problem} choices={problem.choices} disabled={solved} onSubmit={onCheck} />
+  {:else}
+    <AnswerForm resetKey={problem} unit={problem.unit} disabled={solved} onSubmit={onCheck} />
+  {/if}
   <FeedbackBanner {feedback} />
   <StepsPanel resetKey={problem} steps={problem.steps} forceOpen={solved} figure={problem.solution} accent={problem.accent} />
   <button class="secondary-btn" type="button" onclick={onNext}>{problem.next ? 'Volgende stap →' : 'Volgende opgave →'}</button>

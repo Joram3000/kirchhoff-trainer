@@ -2,6 +2,7 @@
   import type { CircuitSpec } from '../../types';
   import { layoutGrid } from '../../svg/grid';
   import { layoutWave } from '../../svg/wave';
+  import { layoutPhasors } from '../../svg/phasor';
   import ArrowMarkerDefs from './primitives/ArrowMarkerDefs.svelte';
   import { setArrowMarkers } from './primitives/markers';
   import KclNodeCircuit from './KclNodeCircuit.svelte';
@@ -15,6 +16,7 @@
   import GridCircuit from './GridCircuit.svelte';
   import WaveCircuit from './WaveCircuit.svelte';
   import PlatesFigure from './PlatesFigure.svelte';
+  import PhasorDiagram from './PhasorDiagram.svelte';
 
   interface Props {
     circuit: CircuitSpec;
@@ -28,16 +30,19 @@
   // Grid circuits size their own viewBox to fit; the fixed topologies share one canvas.
   let grid = $derived(circuit.kind === 'grid' ? layoutGrid(circuit) : null);
   let wave = $derived(circuit.kind === 'wave' ? layoutWave(circuit) : null);
-  let viewBox = $derived(grid?.viewBox ?? wave?.viewBox ?? (circuit.kind === 'plates' ? '0 0 380 216' : '0 0 380 300'));
+  let phasor = $derived(circuit.kind === 'phasor' ? layoutPhasors(circuit) : null);
+  let viewBox = $derived(grid?.viewBox ?? wave?.viewBox ?? phasor?.viewBox ?? (circuit.kind === 'plates' ? '0 0 380 216' : '0 0 380 300'));
 </script>
 
-<svg {viewBox} role="img" aria-label={wave ? 'Grafiek' : 'Schakelschema'}>
+<svg {viewBox} role="img" aria-label={wave ? 'Grafiek' : phasor ? 'Fasordiagram' : 'Schakelschema'}>
   <ArrowMarkerDefs ids={markers} />
   <g>
     {#if grid}
       <GridCircuit layout={grid} />
     {:else if wave}
       <WaveCircuit layout={wave} />
+    {:else if phasor}
+      <PhasorDiagram layout={phasor} />
     {:else if circuit.kind === 'plates'}
       <PlatesFigure spec={circuit} />
     {:else if circuit.kind === 'kcl-node'}
