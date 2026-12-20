@@ -14,6 +14,10 @@
     </p>
     <div class="formula">q = C·v &nbsp;·&nbsp; C in farad (F) = C/V</div>
     <p>Op de + plaat zit +q, op de andere −q; netto is de condensator neutraal.</p>
+    <p>
+      Gevoel krijgen voor de formules? In de <b>Speeltuin</b> zie je de condensator als een emmer: de pomp is de stroom,
+      de waterhoogte de spanning en de bodem de capaciteit.
+    </p>
   </TheoryCard>
 
   <TheoryCard title="Stroom, spanning, vermogen en energie">

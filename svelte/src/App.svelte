@@ -19,6 +19,7 @@
   import TheoryDrawer from './lib/components/ui/TheoryDrawer.svelte';
   import ExamView from './lib/components/exam/ExamView.svelte';
   import LabView from './lib/components/lab/LabView.svelte';
+  import BucketLab from './lib/components/lab/BucketLab.svelte';
   import Scratchpad from './lib/components/ui/Scratchpad.svelte';
   import AppFooter from './lib/components/ui/AppFooter.svelte';
 
@@ -166,6 +167,10 @@
   <!-- Kept mounted so filled-in answers and tweaked values survive a quick look elsewhere. -->
   <div hidden={!(period === 'net1' && view === 'lab')}>
     <LabView />
+  </div>
+
+  <div hidden={!(period === 'neta' && view === 'lab')}>
+    <BucketLab />
   </div>
 
   <div hidden={!(period === 'net1' && view === 'exam')}>

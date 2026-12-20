@@ -91,6 +91,8 @@ const OPTIONS = {
   throwOnError: false,
   output: 'html',
   trust: (ctx: { command: string }) => ctx.command === '\\htmlClass',
+  // \htmlClass is not plain LaTeX; it is allowed on purpose, so only that warning is silenced.
+  strict: (code: string) => (code === 'htmlExtension' ? 'ignore' : 'warn'),
 } as const;
 
 /** Wraps a TeX fragment in a CSS class, e.g. `tone('current', 'i_{R_1}')`. */

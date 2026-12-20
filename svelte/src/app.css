@@ -1509,3 +1509,523 @@ footer {
 .choice-form .choice-list {
   width: 100%;
 }
+
+/* ── Condensator-speeltuin (de emmer) ─────────────────────── */
+/* One color per quantity, in text, formulas and figures alike. */
+.bk-q {
+  color: var(--accent-cap);
+  fill: var(--accent-cap);
+}
+.bk-v {
+  color: var(--accent-kvl);
+  fill: var(--accent-kvl);
+}
+.bk-i {
+  color: var(--accent-kcl);
+  fill: var(--accent-kcl);
+}
+.bk-C {
+  color: var(--brand);
+  fill: var(--brand);
+}
+.bk-w {
+  color: var(--accent-mixed);
+  fill: var(--accent-mixed);
+}
+.bk-p {
+  color: var(--accent-theorem);
+  fill: var(--accent-theorem);
+}
+.bk-scene,
+.bk-graphs {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
+.bk-graphs {
+  touch-action: pan-y;
+  cursor: crosshair;
+  margin-top: 6px;
+}
+.bk-water {
+  fill: var(--accent-cap);
+  fill-opacity: 0.26;
+  transition: fill-opacity 0.15s;
+}
+.bk-water.hl {
+  fill-opacity: 0.5;
+}
+.bk-water.bk-water-b {
+  fill-opacity: 0.12;
+  stroke: var(--accent-cap);
+  stroke-dasharray: 3 3;
+}
+.bk-water-added {
+  fill: var(--accent-cap);
+  fill-opacity: 0.2;
+  transition: fill-opacity 0.15s;
+}
+.bk-water-added.hl {
+  fill-opacity: 0.5;
+  stroke: var(--accent-cap);
+  stroke-width: 2;
+}
+.bk-water-removed {
+  fill: var(--accent-cap);
+  fill-opacity: 0.04;
+  stroke: var(--accent-cap);
+  stroke-dasharray: 4 3;
+  stroke-opacity: 0.7;
+}
+.bk-water-removed.hl {
+  fill-opacity: 0.12;
+  stroke-width: 2;
+}
+.bk-surface {
+  fill: var(--accent-cap);
+  fill-opacity: 0.3;
+  stroke: var(--accent-kvl);
+  stroke-width: 1.6;
+}
+.bk-surface.hl {
+  fill-opacity: 0.5;
+}
+.bk-start,
+.bk-level {
+  stroke: var(--accent-kvl);
+  stroke-dasharray: 5 4;
+  stroke-opacity: 0.75;
+  stroke-width: 1.2;
+}
+.bk-start-text {
+  fill: var(--accent-kvl);
+  font-size: 10.5px;
+}
+.bk-wall,
+.bk-rim,
+.bk-floor {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.bk-rim-back {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 1.5;
+  opacity: 0.45;
+}
+.bk-floor.hl {
+  stroke: var(--brand);
+  stroke-width: 4.5;
+}
+.bk-tick {
+  stroke: var(--text-dim);
+  stroke-width: 1.2;
+}
+.bk-tick-text {
+  fill: var(--text-dim);
+  font-size: 10.5px;
+}
+.bk-tick-text.bk-q {
+  fill: var(--accent-cap);
+}
+.bk-pipe {
+  stroke: var(--wire);
+  stroke-width: 12;
+}
+.bk-pipe-water {
+  stroke: var(--surface-2);
+  stroke-width: 8;
+}
+/* The dots move as far as the water does: their offset follows the pumped charge. */
+.bk-pipe-flow {
+  stroke: var(--accent-kcl);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0 10;
+}
+.bk-pump-body {
+  fill: var(--surface);
+  stroke: var(--wire);
+  stroke-width: 2;
+}
+.bk-pump.hl .bk-pump-body {
+  stroke: var(--accent-kcl);
+  stroke-width: 3;
+}
+.bk-pump-arrow {
+  fill: var(--accent-kcl);
+  stroke: var(--accent-kcl);
+  stroke-width: 2;
+}
+.bk-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.bk-dim-text {
+  fill: var(--text-dim);
+  font-size: 11px;
+}
+.bk-rise line {
+  stroke: var(--accent-kvl);
+  stroke-width: 2.5;
+}
+.bk-rise path {
+  fill: var(--accent-kvl);
+}
+.bk-rise.hl line {
+  stroke-width: 4;
+}
+.bk-cg circle {
+  fill: var(--accent-mixed);
+  opacity: 0.55;
+}
+.bk-cg.hl circle {
+  opacity: 1;
+}
+.bk-cg text {
+  fill: var(--accent-mixed);
+  font-size: 11px;
+  font-weight: 600;
+}
+.bk-width path {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 1.5;
+}
+.bk-width.hl path {
+  stroke-width: 3;
+}
+.bk-width text {
+  fill: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+}
+.bk-spill path {
+  fill: var(--accent-cap);
+}
+.bk-link {
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-dasharray: 4 4;
+}
+.bk-equals {
+  fill: var(--text-dim);
+  font-size: 28px;
+}
+.bk-graph-title {
+  font-size: 12px;
+  font-weight: 600;
+}
+.bk-grid {
+  stroke: var(--border);
+}
+.bk-axis {
+  stroke: var(--text-dim);
+  stroke-width: 1.2;
+}
+.bk-trace {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.bk-trace.bk-i {
+  stroke: var(--accent-kcl);
+}
+.bk-trace.bk-v {
+  stroke: var(--accent-kvl);
+}
+.bk-trace.bk-given {
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+  opacity: 0.6;
+}
+.bk-area {
+  fill: var(--accent-cap);
+  fill-opacity: 0.2;
+}
+.bk-area.hl {
+  fill-opacity: 0.4;
+}
+.bk-area-text {
+  fill: var(--accent-cap);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.bk-slope line {
+  stroke: var(--accent-kvl);
+  stroke-width: 1.5;
+}
+.bk-slope.hl line {
+  stroke-width: 3;
+}
+.bk-slope-legs {
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-dasharray: 3 3;
+}
+.bk-slope-text {
+  fill: var(--accent-kvl);
+  font-size: 11.5px;
+}
+.bk-area-text.hl,
+.bk-slope-text.hl {
+  font-weight: 700;
+}
+.bk-cursor {
+  stroke: var(--text);
+  stroke-opacity: 0.35;
+}
+.bk-cursor-text {
+  fill: var(--text);
+  font-size: 11px;
+}
+.bk-dictionary {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: 4px 22px;
+  margin: 14px 0 8px;
+  font-size: 0.86rem;
+}
+.bk-dict-head {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+@media (max-width: 500px) {
+  .bk-dictionary {
+    gap: 4px 12px;
+    font-size: 0.8rem;
+  }
+}
+.bk-control {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 10px;
+}
+.bk-control input[type='range'] {
+  min-width: 0;
+}
+.bk-control.bk-C input {
+  accent-color: var(--brand);
+}
+.bk-control.bk-v input {
+  accent-color: var(--accent-kvl);
+}
+.bk-control.bk-i input {
+  accent-color: var(--accent-kcl);
+}
+.bk-control.bk-q input {
+  accent-color: var(--accent-cap);
+}
+.bk-control output {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.85rem;
+  text-align: right;
+}
+.bk-control.is-off {
+  opacity: 0.5;
+}
+.bk-play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.bk-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+.bk-speed select {
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+.bk-time {
+  margin: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+.bk-warning {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.bk-circuit-row {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.bk-circuit-row .lab-sub {
+  margin: 0;
+  line-height: 1.5;
+}
+.bk-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.bk-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.bk-tile.active {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.bk-tile-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.bk-tile-formula .katex {
+  font-size: 1.25em;
+}
+.bk-tile-bucket {
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.bk-tile-live {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+  font-size: 0.95rem;
+}
+.bk-tile-use {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+.bk-guide {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+}
+.bk-guide-row {
+  display: grid;
+  grid-template-columns: 190px 240px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.bk-guide-q {
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.bk-guide-q span {
+  margin-right: 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.bk-guide-f {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.bk-guide-f .katex {
+  font-size: 1.1em;
+}
+.bk-guide-why {
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+@media (max-width: 800px) {
+  .bk-guide-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .bk-guide-row .ghost-btn {
+    justify-self: start;
+  }
+}
+.bk-pitfalls-title {
+  margin-top: 18px;
+}
+.bk-pitfalls {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+.bk-pitfalls b,
+.bk-two-step b {
+  color: var(--text);
+}
+.bk-lab > .circuit-card .bk-scene {
+  max-width: 860px;
+  margin: 0 auto;
+}
+@media (max-width: 500px) {
+  .bk-circuit-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bk-mini-circuit {
+    max-width: 220px;
+  }
+}
+.bk-two-step {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+/* On a phone the figures shrink to about 60 %: larger text keeps them readable. */
+@media (max-width: 600px) {
+  .bk-graphs .bk-graph-title {
+    font-size: 19px;
+  }
+  .bk-graphs .bk-tick-text,
+  .bk-graphs .bk-cursor-text {
+    font-size: 16px;
+  }
+  .bk-graphs .bk-area-text,
+  .bk-graphs .bk-slope-text,
+  .bk-graphs .bk-start-text {
+    font-size: 16px;
+  }
+  .bk-scene .bk-label {
+    font-size: 15px;
+  }
+  .bk-scene .bk-dim-text,
+  .bk-scene .bk-width text,
+  .bk-scene .bk-tick-text {
+    font-size: 13px;
+  }
+}

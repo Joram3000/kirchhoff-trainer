@@ -43,6 +43,9 @@ src/
     utils/calc.ts              Safe expression evaluator behind the scratchpad's "type = and get the result".
     lab/                       The Kirchhoff playground: preset circuits solved live with MNA, giving
                                 node voltages, branch currents, KCL per node and KVL per loop.
+                                bucket.ts is the periode 2 playground: the capacitor as a bucket
+                                (water = q, height = v, bottom = C, pump = i), simulated per run;
+                                components/lab/Bucket*.svelte and TwoBuckets.svelte draw it.
     exams/                     The exam corner: the course's oefentoets, the week G exam questions,
                                 Hambley problems from weeks E/F (fixed), and a generated proeftoets.
                                 huiswerkA.ts holds the Netwerken A homework sheet: chapter 3 and §5.1

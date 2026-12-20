@@ -42,6 +42,7 @@ export const PERIODS: Record<PeriodId, PeriodMeta> = {
     categories: NETA_CATEGORIES,
     nav: [
       { id: 'practice', label: 'Oefenen' },
+      { id: 'lab', label: 'Speeltuin' },
       { id: 'homework', label: 'Huiswerk' },
     ],
   },
