@@ -10,6 +10,8 @@
     v: number;
     /** V, at t = 0 */
     v0: number;
+    /** V at the bottom of the bucket: below zero for alternating current, where 0 V lies halfway up. */
+    vMin?: number;
     /** mA, now */
     i: number;
     focus: Focus | null;
@@ -17,7 +19,7 @@
     status: 'vol' | 'leeg' | null;
   }
 
-  let { C, v, v0, i, focus, status }: Props = $props();
+  let { C, v, v0, vMin = 0, i, focus, status }: Props = $props();
 
   const W = 480;
   const BOTTOM = 318;
@@ -31,13 +33,13 @@
   let width = $derived(PER_UF * C);
   let xl = $derived(CX - width / 2);
   let xr = $derived(CX + width / 2);
-  const y = (volt: number) => BOTTOM - volt * KV;
+  const y = (volt: number) => BOTTOM - (volt - vMin) * KV;
   let rate = $derived(i / C);
   /** Water pumped in since the start, in µC; moves the dots in the pipe, so they travel as far as the water. */
   let pumped = $derived(C * (v - v0));
   let ry = $derived(Math.max(2, Math.min(7, width / 7)));
   /** Rise arrow above the surface, its length growing with dv/dt. */
-  let arrowLen = $derived(Math.min(54, Math.abs(rate) * 34));
+  let arrowLen = $derived(Math.min(54, Math.abs(rate) * (vMin < 0 ? 5 : 34)));
   let surfaceY = $derived(y(v) - ry - 3);
 </script>
 
@@ -62,6 +64,7 @@
     kv={KV}
     {v}
     {v0}
+    {vMin}
     ticks
     hlWater={focus === 'q'}
     hlAdded={focus === 'int'}
@@ -79,7 +82,7 @@
     </g>
   {/if}
 
-  {#if v > 0.4}
+  {#if Math.abs(v) > 0.4}
     <!-- The water's center of gravity sits at half the height: w = ½·q·v. -->
     <g class="bk-cg" class:hl={focus === 'w'}>
       <circle cx={CX} cy={y(v / 2)} r={focus === 'w' ? 5 : 3.5} />
@@ -95,7 +98,7 @@
     {Math.abs(rate) < 0.005 ? 'staat stil' : `${rate > 0 ? 'stijgt' : 'daalt'} ${fmt(Math.abs(rate))} V/ms`}
   </text>
   {#if Math.abs(v - v0) > 0.6 && width >= 64}
-    <text class="bk-start-text" x={xr - 5} y={y(v0) + (v > v0 ? 13 : -5)} text-anchor="end">v(0)</text>
+    <text class="bk-start-text" x={xr - 5} y={y(v0) + (v > v0 ? 13 : -5)} text-anchor="end">{vMin < 0 ? 'nulpeil' : 'v(0)'}</text>
   {/if}
 
   <!-- Bottom area: the capacitance. -->
@@ -107,7 +110,7 @@
   {#if status === 'vol'}
     <g class="bk-spill">
       {#each [0, 1, 2] as k (k)}
-        <path d="M {xr + 4 + k * 5} {y(VMAX) - 2 + k * 16} q 3 5 0 8 q -3 -3 0 -8 Z" />
+        <path d="M {xr + 4 + k * 5} {y(vMin + VMAX) - 2 + k * 16} q 3 5 0 8 q -3 -3 0 -8 Z" />
       {/each}
     </g>
   {/if}

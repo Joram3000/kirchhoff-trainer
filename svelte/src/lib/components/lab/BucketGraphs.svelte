@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { VMAX, energy, sampleAt, type Focus, type Sample } from '../../lab/bucket';
+  import { AC_LEVEL, VMAX, energy, sampleAt, type Focus, type Sample } from '../../lab/bucket';
   import { fmt } from '../../utils/format';
 
   interface Props {
@@ -17,12 +17,14 @@
     C: number;
     /** V at t = 0. */
     v0: number;
+    /** Period in ms of an alternating voltage, else null; v then runs through both signs. */
+    period?: number | null;
     focus: Focus | null;
     /** A moment picked on the graph, or null when the pointer leaves. */
     onScrub: (t: number | null) => void;
   }
 
-  let { given, samples, tEnd, playT, shownT, C, v0, focus, onScrub }: Props = $props();
+  let { given, samples, tEnd, playT, shownT, C, v0, period = null, focus, onScrub }: Props = $props();
 
   const W = 666;
   const X0 = 56;
@@ -47,17 +49,17 @@
   }
   const peakOf = (key: Key) => samples.reduce((max, s) => Math.max(max, Math.abs(value(s, key))), 0);
   let max = $derived<Record<Key, number>>({
-    v: VMAX,
+    v: period ? AC_LEVEL : VMAX,
     i: given === 'hand' ? 8 : nice(Math.max(4, peakOf('i'))),
     p: nice(Math.max(10, peakOf('p'))),
     w: nice(Math.max(10, peakOf('w'))),
   });
-  /** i and p can be negative, so their zero line runs through the middle. */
-  const signed = (key: Key) => key === 'i' || key === 'p';
+  /** i and p (and an alternating v) can be negative, so their zero line runs through the middle. */
+  const signed = (key: Key) => key === 'i' || key === 'p' || (key === 'v' && period !== null);
   const y = (key: Key, val: number) =>
     signed(key) ? TOP[key] + H / 2 - (val / max[key]) * (H / 2) : TOP[key] + H - (val / max[key]) * H;
   const ticks = (key: Key) =>
-    key === 'v' ? [0, 5, 10, 15, 20] : (signed(key) ? [-1, -0.5, 0, 0.5, 1] : [0, 0.5, 1]).map((f) => f * max[key]);
+    key === 'v' && !period ? [0, 5, 10, 15, 20] : (signed(key) ? [-1, -0.5, 0, 0.5, 1] : [0, 0.5, 1]).map((f) => f * max[key]);
 
   const TITLE: Record<Key, string> = {
     v: 'v(t) · waterhoogte (V)',
@@ -86,7 +88,9 @@
 
   /** The slope triangle at the cursor: one time step across (backwards near the end). */
   let tri = $derived.by(() => {
-    const dt = shownT > tEnd - 1.2 * tStep ? -tStep : tStep;
+    // On a sine the tangent only fits near the point, so a short stretch of the period.
+    const step = period ? period / 8 : tStep;
+    const dt = shownT > tEnd - 1.2 * step ? -step : step;
     return { x0: x(shownT), y0: y('v', cur.v), x1: x(shownT + dt), y1: y('v', cur.v + rate * dt) };
   });
 
@@ -153,18 +157,29 @@
   {/each}
 
   {#if playT > 0 && Math.abs(rate) > 0.005}
-    <!-- Above the triangle, where the trace does not run (it follows the hypotenuse). -->
+    <!-- Above the triangle, where the trace does not run (it follows the hypotenuse); a sine leaves no free spot, so below its panel. -->
     <text
       class="bk-slope-text"
       class:hl={focus === 'rate'}
-      x={Math.max(X0 + 84, Math.min(X1 - 84, (tri.x0 + tri.x1) / 2))}
-      y={Math.max(TOP.v + 12, Math.min(tri.y0, tri.y1) - 9)}
-      text-anchor="middle">dv/dt = {fmt(rate)} V/ms</text
+      x={period ? X1 : Math.max(X0 + 84, Math.min(X1 - 84, (tri.x0 + tri.x1) / 2))}
+      y={period ? TOP.v + H + 15 : Math.max(TOP.v + 12, Math.min(tri.y0, tri.y1) - 9)}
+      text-anchor={period ? 'end' : 'middle'}>dv/dt = {fmt(rate)} V/ms</text
     >
   {/if}
   {#if playT > 0}
     <!-- Beside the title: the area can lie on both sides of the axis. -->
     <text class="bk-area-text" class:hl={focus === 'int' || focus === 'q'} x={W - 4} y={TOP.i - 10} text-anchor="end">Δq = {fmt(dq)} µC</text>
+  {/if}
+
+  {#if period && playT >= period / 4}
+    <!-- The first top of i (t = 0) and of v (a quarter period later). -->
+    {@const xq = x(period / 4)}
+    <g class="bk-lead">
+      <line x1={xq} y1={y('v', peakOf('v'))} x2={xq} y2={TOP.v + H + 15} />
+      <line x1={xq} y1={TOP.i} x2={xq} y2={y('i', 0)} />
+      <path d="M{X0} {TOP.v + H + 7} v8 M{X0} {TOP.v + H + 11} H{xq}" />
+      <text x={xq + 6} y={TOP.v + H + 15}>¼ periode = 90°</text>
+    </g>
   {/if}
 
   <!-- Shared time axis and cursor. -->

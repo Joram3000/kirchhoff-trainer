@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { BUCKET_PROGRAMS, T_END, VMAX, at, drainCurrent, drainFrom, energy, sampleAt, simulate, step, type Focus, type Sample } from '../../lab/bucket';
+  import { AC_END, AC_LEVEL, AC_MAX, BUCKET_PROGRAMS, T_END, VMAX, at, drainCurrent, drainFrom, energy, omega, sampleAt, simulate, simulateAC, step, type Focus, type Sample } from '../../lab/bucket';
   import { c, u } from '../../lab/bucketTex';
-  import { m, renderMath } from '../../utils/tex';
+  import { m, num, renderMath } from '../../utils/tex';
   import { fmt } from '../../utils/format';
   import type { CircuitSpec } from '../../types';
   import CircuitDiagram from '../circuits/CircuitDiagram.svelte';
@@ -16,6 +16,10 @@
   let program = $derived(BUCKET_PROGRAMS.find((p) => p.id === programId)!);
   let C = $state(BUCKET_PROGRAMS[0].C);
   let v0 = $state(BUCKET_PROGRAMS[0].v0);
+  /** Amplitude (V) and frequency (Hz) of the alternating voltage. */
+  let Vm = $state(8);
+  let f = $state(100);
+  let ac = $derived(program.wave !== undefined);
   /** The pump setting when you pump yourself, in mA. */
   let handI = $state(2);
   let playing = $state(false);
@@ -34,16 +38,18 @@
   /** Simulated ms per real second at 1×: one run of 10 ms takes 5 s. */
   const MS_PER_SECOND = 2;
 
-  let v0Run = $derived(program.given === 'v' ? program.points![0][1] : v0);
+  let v0Run = $derived(program.points && program.given === 'v' ? program.points[0][1] : v0);
   /** From this moment on an example is emptied instead of following its own graph. */
   let drainT0 = $state<number | null>(null);
-  /** End of the time axis when you pump yourself; it grows when you go on. */
-  let handEnd = $state(T_END);
-  let base = $derived(program.given === 'hand' ? recorded : simulate(program, C, v0Run));
+  /** End of the time axis when you pump yourself or with alternating current; it grows when you go on. */
+  let axisEnd = $state(T_END);
+  let base = $derived(program.given === 'hand' ? recorded : ac ? simulateAC(C, Vm, f, axisEnd) : simulate(program, C, v0Run));
   let drained = $derived(drainT0 === null ? null : drainFrom(base, drainT0, C));
   let run = $derived(drained?.samples ?? base);
-  let tEnd = $derived(program.given === 'hand' ? handEnd : (drained?.tEnd ?? T_END));
+  let tEnd = $derived(program.given === 'hand' || ac ? axisEnd : (drained?.tEnd ?? T_END));
   /** The level where the run is now, whatever moment is picked in the graph. */
+  /** The next press of the button goes on in the same graph instead of starting over. */
+  let canExtend = $derived(program.given === 'hand' || (ac && axisEnd < AC_MAX));
   let level = $derived(sampleAt(run, playT).v);
   let shownT = $derived(scrubT ?? playT);
   let cur = $derived(sampleAt(run, shownT));
@@ -61,13 +67,15 @@
   let dq = $derived(C * (v - v0Run));
   let w = $derived(energy(C, v));
   let p = $derived(v * i);
+  /** Amplitude of the alternating current, in mA. */
+  let Im = $derived(omega(f) * C * Vm);
 
   function reset() {
     playing = false;
     playT = 0;
     scrubT = null;
     drainT0 = null;
-    handEnd = T_END;
+    axisEnd = ac ? AC_END : T_END;
     recorded = [{ t: 0, i: handI, v: v0 }];
   }
 
@@ -75,7 +83,8 @@
     const p = BUCKET_PROGRAMS.find((x) => x.id === id)!;
     programId = id;
     C = p.C;
-    v0 = p.given === 'v' ? p.points![0][1] : p.v0;
+    v0 = p.points && p.given === 'v' ? p.points[0][1] : p.v0;
+    if (p.wave) ({ Vm, f } = p.wave);
     reset();
   }
 
@@ -96,7 +105,7 @@
       return;
     }
     if (playT >= tEnd) {
-      if (program.given === 'hand') handEnd += T_END;
+      if (canExtend) axisEnd += ac ? AC_END : T_END;
       else reset();
     }
     scrubT = null;
@@ -109,7 +118,7 @@
     if (program.given === 'hand') {
       // The slider goes along, so you can take over at any moment.
       handI = -Math.min(8, drainCurrent(C, level));
-      handEnd = Math.max(handEnd, Math.ceil(playT + (C * level) / -handI + 0.5));
+      axisEnd = Math.max(axisEnd, Math.ceil(playT + (C * level) / -handI + 0.5));
     } else {
       drainT0 = playT;
     }
@@ -239,6 +248,14 @@
       focus: 'int',
     },
     {
+      know: 'v(t) is een sinus met Vₘ en ω',
+      want: 'de stroom i',
+      formula: m`${c('i', 'I_m')} = \omega\,${c('C', 'C')}\,${c('v', 'V_m')}`,
+      why: 'De helling van een sinus is een cosinus: i <b>loopt 90° voor</b> op v. Hogere frequentie → meer stroom.',
+      program: 'ac',
+      focus: 'rate',
+    },
+    {
       know: 'een constante stroom I',
       want: 'hoe lang het duurt',
       formula: m`\Delta t = \frac{${c('C', 'C')}\,\Delta ${c('v', 'v')}}{${c('i', 'I')}}`,
@@ -304,13 +321,13 @@
     <div class="layout">
       <div class="card circuit-card">
         <div class="circuit-caption">{program.title}</div>
-        <BucketScene {C} {v} v0={v0Run} {i} {focus} {status} />
+        <BucketScene {C} {v} v0={v0Run} vMin={ac ? -AC_LEVEL : 0} {i} {focus} {status} />
         {#if status === 'vol'}
           <p class="bk-warning">De emmer is vol: de pomp stopt. Een echte condensator heeft ook een maximale spanning; daarboven slaat hij door.</p>
         {:else if status === 'leeg'}
           <p class="bk-warning">
             De emmer is leeg: de pomp stopt. Een echte condensator kan wel negatief worden (dan wisselen de platen van lading),
-            maar een emmer niet.
+            maar deze emmer niet. Bij "Wisselstroom" ligt 0 V halverwege, en dan kan het wel.
           </p>
         {/if}
         <div class="bk-circuit-row">
@@ -335,19 +352,32 @@
           <input type="range" min="1" max="10" step="0.5" value={C} oninput={(e) => setC(Number(e.currentTarget.value))} />
           <output>{fmt(C)} µF</output>
         </label>
-        <label class="bk-control bk-v" class:is-off={program.given === 'v'}>
-          <span>{@html renderMath(m`v(0)`)}</span>
-          <input
-            type="range"
-            min="0"
-            max={VMAX}
-            step="0.5"
-            value={v0Run}
-            disabled={program.given === 'v'}
-            oninput={(e) => setV0(Number(e.currentTarget.value))}
-          />
-          <output>{fmt(v0Run)} V</output>
-        </label>
+        {#if ac}
+          <label class="bk-control bk-v">
+            <span>{@html renderMath(m`V_m`)}</span>
+            <input type="range" min="1" max={AC_LEVEL} step="0.5" bind:value={Vm} />
+            <output>{fmt(Vm)} V</output>
+          </label>
+          <label class="bk-control">
+            <span>{@html renderMath(m`f`)}</span>
+            <input type="range" min="50" max="200" step="25" bind:value={f} />
+            <output>{fmt(f)} Hz</output>
+          </label>
+        {:else}
+          <label class="bk-control bk-v" class:is-off={program.given === 'v'}>
+            <span>{@html renderMath(m`v(0)`)}</span>
+            <input
+              type="range"
+              min="0"
+              max={VMAX}
+              step="0.5"
+              value={v0Run}
+              disabled={program.given === 'v'}
+              oninput={(e) => setV0(Number(e.currentTarget.value))}
+            />
+            <output>{fmt(v0Run)} V</output>
+          </label>
+        {/if}
         {#if program.given === 'hand'}
           <label class="bk-control bk-i">
             <span>{@html renderMath(m`i`)}</span>
@@ -356,17 +386,21 @@
           </label>
         {/if}
         <p class="lab-sub">
-          {program.given === 'v'
+          {ac
+            ? 'Vₘ is hoe ver het water boven en onder het nulpeil komt, f hoe vaak het per seconde op en neer gaat.'
+            : program.given === 'v'
             ? 'Hier ligt v(t) vast, dus ook v(0). Verander C en kijk wat de stroom moet doen.'
             : 'C is de breedte van de emmer, v(0) het water dat er al in zit.'}
         </p>
 
         <div class="bk-play">
           <button class="primary-btn" type="button" onclick={playPause}>
-            {playing ? '❚❚ Pauze' : playT >= tEnd && program.given !== 'hand' ? '↺ Nog een keer' : playT > 0 ? '▶ Verder' : '▶ Start'}
+            {playing ? '❚❚ Pauze' : playT >= tEnd && !canExtend ? '↺ Nog een keer' : playT > 0 ? '▶ Verder' : '▶ Start'}
           </button>
           <button class="ghost-btn subtle" type="button" onclick={reset} disabled={playT === 0}>Terug naar t = 0</button>
-          <button class="ghost-btn subtle" type="button" onclick={drain} disabled={level < 0.05 || drained !== null || program.id === 'drain'}>Laat leeglopen</button>
+          {#if !ac}
+            <button class="ghost-btn subtle" type="button" onclick={drain} disabled={level < 0.05 || drained !== null || program.id === 'drain'}>Laat leeglopen</button>
+          {/if}
           <label class="bk-speed">
             Tempo
             <select bind:value={speed}>
@@ -396,8 +430,38 @@
         dezelfde v-grafiek als lading: q = C·v. Onderaan het <span class="bk-p">vermogen p = v·i</span> en de
         <span class="bk-w">energie w = ½Cv²</span>: het oppervlak onder p is hoeveel w verandert. Is p negatief, dan daalt w.
       </p>
-      <BucketGraphs given={program.given} samples={run} {tEnd} {playT} {shownT} {C} v0={v0Run} {focus} onScrub={(t) => (scrubT = t)} />
+      <BucketGraphs given={program.given} samples={run} {tEnd} {playT} {shownT} {C} v0={v0Run} period={ac ? 1000 / f : null} {focus} onScrub={(t) => (scrubT = t)} />
     </div>
+
+    {#if ac}
+      <div class="card">
+        <h3>Wisselstroom: dezelfde formule, nu met een sinus</h3>
+        <ol class="bk-ac-steps">
+          <li>
+            De spanning is een sinus. {@html renderMath(m`${c('v', 'v(t)')} = ${c('v', 'V_m')}\sin(\omega t)`)} met
+            {@html renderMath(m`\omega = 2\pi f = ${num(Math.round(omega(f) * 1000))}\,\mathrm{rad/s}`)}.
+          </li>
+          <li>
+            De stroom is weer C keer de helling, en de helling van een sinus is een cosinus.
+            {@html renderMath(m`${c('i', 'i(t)')} = ${c('C', 'C')}\,\frac{d${c('v', 'v')}}{dt} = \omega ${c('C', 'C')}${c('v', 'V_m')}\cos(\omega t)`)}
+          </li>
+          <li>
+            De top van de stroom is dus
+            {@html renderMath(m`${c('i', 'I_m')} = \omega ${c('C', 'C')}${c('v', 'V_m')} = ${u('i', Im, 'mA')}`)}. Een bredere
+            emmer of sneller heen en weer: meer water per ms, dus meer stroom.
+          </li>
+          <li>
+            De verhouding tussen de toppen is de grootte van de impedantie.
+            {@html renderMath(m`|Z_C| = \frac{${c('v', 'V_m')}}{${c('i', 'I_m')}} = \frac{1}{\omega ${c('C', 'C')}} = ${num(Math.round((Vm / Im) * 1000))}\,\Omega`)}
+          </li>
+        </ol>
+        <p class="lab-sub">
+          In fasoren is dat kwart periode voorlopen de factor j: {@html renderMath(m`\mathbf{I} = j\omega C\,\mathbf{V}`)}. Kijk
+          ook naar p: die is even vaak positief als negatief. De condensator leent energie en geeft die weer terug, dus
+          gemiddeld is het vermogen 0.
+        </p>
+      </div>
+    {/if}
 
     <div class="card">
       <h3>De formules, met de getallen van nu</h3>

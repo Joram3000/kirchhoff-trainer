@@ -1787,6 +1787,26 @@ footer {
 .bk-slope-text.hl {
   font-weight: 700;
 }
+.bk-lead line {
+  stroke: var(--text-dim);
+  stroke-dasharray: 3 3;
+}
+.bk-lead path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.bk-lead text {
+  fill: var(--text);
+  font-size: 11.5px;
+}
+.bk-ac-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding-left: 1.3em;
+  line-height: 1.7;
+}
 .bk-cursor {
   stroke: var(--text);
   stroke-opacity: 0.35;
@@ -2029,6 +2049,7 @@ footer {
   }
   .bk-graphs .bk-area-text,
   .bk-graphs .bk-slope-text,
+  .bk-graphs .bk-lead text,
   .bk-graphs .bk-start-text {
     font-size: 16px;
   }

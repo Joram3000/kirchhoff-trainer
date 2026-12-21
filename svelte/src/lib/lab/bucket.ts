@@ -13,6 +13,11 @@
 export const VMAX = 20;
 /** Length of an example, in ms; draining or pumping on makes a run longer. */
 export const T_END = 10;
+/** Length of the alternating-current example, in ms: two periods at 100 Hz. Each "go on" adds as much, up to AC_MAX. */
+export const AC_END = 20;
+export const AC_MAX = 60;
+/** The bucket of the alternating-current example runs from −AC_LEVEL to +AC_LEVEL volt around its zero mark. */
+export const AC_LEVEL = VMAX / 2;
 /** Time step of a precomputed run, in ms. Breakpoints lie on whole ms, so the trapezoid rule is exact between them. */
 const DT = 0.01;
 
@@ -23,6 +28,8 @@ export interface Sample {
   i: number;
   /** V */
   v: number;
+  /** Part of a smooth curve: interpolate i instead of treating a big step as a jump. */
+  smooth?: boolean;
 }
 
 export interface BucketProgram {
@@ -39,6 +46,8 @@ export interface BucketProgram {
   v0: number;
   /** Breakpoints [t ms, value] of a piecewise-linear i(t) in mA or v(t) in V; a jump is two points at the same t. */
   points?: [number, number][];
+  /** Instead of points: v(t) = Vm·sin(2πft), Vm in V and f in Hz (starting values). */
+  wave?: { Vm: number; f: number };
   /** What to look at, and something to try. HTML. */
   look: string;
 }
@@ -115,6 +124,16 @@ export const BUCKET_PROGRAMS: BucketProgram[] = [
     ],
     look:
       'Zoals in de opgaven "i = C·dv/dt": nu ligt de waterstand vast en moet de pomp zich aanpassen. Een recht stuk in v geeft een <b>constante</b> stroom, een vlak stuk geeft i = 0 en een dalend stuk een negatieve stroom. <b>Probeer:</b> maak C groter. De v-grafiek blijft precies gelijk, maar de pomp moet harder werken.',
+  },
+  {
+    id: 'ac',
+    title: 'Wisselstroom (sinus)',
+    given: 'v',
+    C: 4,
+    v0: 0,
+    wave: { Vm: 8, f: 100 },
+    look:
+      'De pomp duwt heen en weer. De emmer is nu bij 0 V <b>halfvol</b>: dat is het nulpeil. Boven het nulpeil is v positief, eronder negatief. <b>Kijk:</b> op het hoogste punt staat het water even stil, dus daar is i = 0. Bij het nulpeil beweegt het water het snelst, dus daar is de stroom het grootst. Daarom <b>loopt i een kwart periode (90°) voor op v</b>. <b>Probeer:</b> maak f of C twee keer zo groot. Wat doet de stroom?',
   },
   {
     id: 'hand',
@@ -198,6 +217,19 @@ export function simulate(p: BucketProgram, C: number, v0: number): Sample[] {
   return out;
 }
 
+/** Angular frequency in rad/ms of f in Hz. */
+export const omega = (f: number) => (2 * Math.PI * f) / 1000;
+
+/** v = Vm·sin(ωt) across the capacitor, with the current i = C·dv/dt = ωC·Vm·cos(ωt) the pump must deliver. */
+export function simulateAC(C: number, Vm: number, f: number, tEnd: number): Sample[] {
+  const om = omega(f);
+  const n = Math.round(tEnd / 0.05);
+  return Array.from({ length: n + 1 }, (_, k) => {
+    const t = (tEnd * k) / n;
+    return { t, v: Vm * Math.sin(om * t), i: om * C * Vm * Math.cos(om * t), smooth: true };
+  });
+}
+
 /**
  * The run up to t0, followed by emptying the bucket with a constant current:
  * one continuous timeline. Ends just after the bucket is empty.
@@ -235,7 +267,7 @@ export function sampleAt(samples: Sample[], t: number): Sample {
   const b = samples[hi];
   const f = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0;
   // The current is a step at jumps, so it follows the earlier sample instead of a slanted line.
-  return { t, v: a.v + (b.v - a.v) * f, i: Math.abs(b.i - a.i) > 0.5 ? a.i : a.i + (b.i - a.i) * f };
+  return { t, v: a.v + (b.v - a.v) * f, i: !a.smooth && Math.abs(b.i - a.i) > 0.5 ? a.i : a.i + (b.i - a.i) * f };
 }
 
 /** Rising speed dv/dt = i/C in V/ms. */

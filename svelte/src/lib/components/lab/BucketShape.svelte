@@ -11,6 +11,8 @@
     kv: number;
     /** Water level in V. */
     v: number;
+    /** Level at the bottom in V: below zero when the 0 V mark lies halfway up (alternating current). */
+    vMin?: number;
     /** Level at the start: a dashed line, with the water pumped in (or out) since then shaded. */
     v0?: number | null;
     /** Scale marks on the left wall, every 2 V, numbered every 4 V. */
@@ -22,7 +24,7 @@
     hlBottom?: boolean;
   }
 
-  let { cx, bottom, width, kv, v, v0 = null, ticks = false, bands, hlWater = false, hlAdded = false, hlBottom = false }: Props =
+  let { cx, bottom, width, kv, v, vMin = 0, v0 = null, ticks = false, bands, hlWater = false, hlAdded = false, hlBottom = false }: Props =
     $props();
 
   let xl = $derived(cx - width / 2);
@@ -30,12 +32,12 @@
   /** Depth of the ellipses that make the bucket look round. */
   let ry = $derived(Math.max(2, Math.min(7, width / 7)));
   let rimY = $derived(bottom - VMAX * kv - 8);
-  const y = (volt: number) => bottom - volt * kv;
+  const y = (volt: number) => bottom - (volt - vMin) * kv;
 
   /** A slab of water from level a to level b (a < b), with a rounded front at the bottom. */
   function slab(a: number, b: number): string {
     const top = y(b);
-    if (a <= 0) return `M ${xl} ${top} L ${xl} ${bottom} A ${width / 2} ${ry} 0 0 0 ${xr} ${bottom} L ${xr} ${top} Z`;
+    if (a <= vMin) return `M ${xl} ${top} L ${xl} ${bottom} A ${width / 2} ${ry} 0 0 0 ${xr} ${bottom} L ${xr} ${top} Z`;
     const low = y(a);
     return `M ${xl} ${top} L ${xl} ${low} A ${width / 2} ${ry} 0 0 0 ${xr} ${low} L ${xr} ${top} Z`;
   }
@@ -60,8 +62,8 @@
     {#each layers as l, k (k)}
       {#if l.top > 0}<path class="bk-water {l.cls}" d={l.d} />{/if}
     {/each}
-  {:else if v > 0}
-    <path class="bk-water" class:hl={hlWater} d={slab(0, v)} />
+  {:else if v > vMin}
+    <path class="bk-water" class:hl={hlWater} d={slab(vMin, v)} />
     {#if v0 !== null && v > v0 + 0.01}
       <path class="bk-water-added" class:hl={hlAdded} d={slab(v0, v)} />
     {/if}
@@ -70,7 +72,7 @@
     <!-- Pumped out since the start: an empty, dashed band. -->
     <rect class="bk-water-removed" class:hl={hlAdded} x={xl} y={y(v0)} width={width} height={(v0 - v) * kv} />
   {/if}
-  {#if total > 0}
+  {#if total > vMin}
     <ellipse class="bk-surface" class:hl={hlWater} {cx} cy={y(total)} rx={width / 2} {ry} />
   {/if}
 
@@ -79,10 +81,10 @@
   {/if}
 
   {#if ticks}
-    {#each Array.from({ length: VMAX / 2 + 1 }, (_, k) => k * 2) as volt (volt)}
+    {#each Array.from({ length: VMAX / 2 + 1 }, (_, k) => vMin + k * 2) as volt (volt)}
       <line class="bk-tick" x1={xl} y1={y(volt)} x2={xl + (volt % 4 === 0 ? 8 : 5)} y2={y(volt)} />
       {#if volt % 4 === 0}
-        <text class="bk-tick-text" x={xl - 5} y={y(volt) + 3.5} text-anchor="end">{volt}{volt === VMAX ? ' V' : ''}</text>
+        <text class="bk-tick-text" x={xl - 5} y={y(volt) + 3.5} text-anchor="end">{volt < 0 ? '−' : ''}{Math.abs(volt)}{volt === vMin + VMAX || (vMin < 0 && volt === 8) ? ' V' : ''}</text>
       {/if}
     {/each}
   {/if}
