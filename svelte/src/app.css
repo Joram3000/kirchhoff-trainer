@@ -1738,6 +1738,18 @@ footer {
 .bk-trace.bk-v {
   stroke: var(--accent-kvl);
 }
+.bk-trace.bk-p {
+  stroke: var(--accent-theorem);
+}
+.bk-trace.bk-w {
+  stroke: var(--accent-mixed);
+}
+.bk-trace.hl {
+  stroke-width: 4;
+}
+.bk-area.bk-area-w {
+  fill: var(--accent-mixed);
+}
 .bk-trace.bk-given {
   stroke-width: 1.5;
   stroke-dasharray: 5 5;

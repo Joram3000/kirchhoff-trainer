@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BUCKET_PROGRAMS, T_END, VMAX, at, energy, sampleAt, simulate, step, type Focus, type Sample } from '../../lab/bucket';
+  import { BUCKET_PROGRAMS, T_END, VMAX, at, drainCurrent, drainFrom, energy, sampleAt, simulate, step, type Focus, type Sample } from '../../lab/bucket';
   import { c, u } from '../../lab/bucketTex';
   import { m, renderMath } from '../../utils/tex';
   import { fmt } from '../../utils/format';
@@ -35,13 +35,22 @@
   const MS_PER_SECOND = 2;
 
   let v0Run = $derived(program.given === 'v' ? program.points![0][1] : v0);
-  let run = $derived(program.given === 'hand' ? recorded : simulate(program, C, v0Run));
+  /** From this moment on an example is emptied instead of following its own graph. */
+  let drainT0 = $state<number | null>(null);
+  /** End of the time axis when you pump yourself; it grows when you go on. */
+  let handEnd = $state(T_END);
+  let base = $derived(program.given === 'hand' ? recorded : simulate(program, C, v0Run));
+  let drained = $derived(drainT0 === null ? null : drainFrom(base, drainT0, C));
+  let run = $derived(drained?.samples ?? base);
+  let tEnd = $derived(program.given === 'hand' ? handEnd : (drained?.tEnd ?? T_END));
+  /** The level where the run is now, whatever moment is picked in the graph. */
+  let level = $derived(sampleAt(run, playT).v);
   let shownT = $derived(scrubT ?? playT);
   let cur = $derived(sampleAt(run, shownT));
   let v = $derived(cur.v);
   /** The pump wants to go on, but the bucket is full or empty. */
   let status = $derived.by<'vol' | 'leeg' | null>(() => {
-    const want = program.given === 'i' ? at(program.points!, shownT) : program.given === 'hand' ? handI : 0;
+    const want = drained && shownT >= drainT0! ? -drained.I : program.given === 'i' ? at(program.points!, shownT) : program.given === 'hand' ? handI : 0;
     if (v >= VMAX - 1e-6 && want > 0) return 'vol';
     if (v <= 1e-6 && want < 0) return 'leeg';
     return null;
@@ -57,7 +66,9 @@
     playing = false;
     playT = 0;
     scrubT = null;
-    recorded = [{ t: 0, i: 0, v: v0 }];
+    drainT0 = null;
+    handEnd = T_END;
+    recorded = [{ t: 0, i: handI, v: v0 }];
   }
 
   function choose(id: string) {
@@ -84,13 +95,29 @@
       playing = false;
       return;
     }
-    if (playT >= T_END) reset();
+    if (playT >= tEnd) {
+      if (program.given === 'hand') handEnd += T_END;
+      else reset();
+    }
     scrubT = null;
     playing = true;
   }
 
+  /** Empties the bucket from where the run is now; the graphs simply go on. */
+  function drain() {
+    scrubT = null;
+    if (program.given === 'hand') {
+      // The slider goes along, so you can take over at any moment.
+      handI = -Math.min(8, drainCurrent(C, level));
+      handEnd = Math.max(handEnd, Math.ceil(playT + (C * level) / -handI + 0.5));
+    } else {
+      drainT0 = playT;
+    }
+    playing = true;
+  }
+
   function advance(dt: number) {
-    const t = Math.min(T_END, playT + dt);
+    const t = Math.min(tEnd, playT + dt);
     const h = t - playT;
     if (program.given === 'hand' && h > 0) {
       const last = recorded[recorded.length - 1];
@@ -98,7 +125,7 @@
       recorded = [...recorded, { t, i: r.i, v: r.v }];
     }
     playT = t;
-    if (t >= T_END) playing = false;
+    if (t >= tEnd) playing = false;
   }
 
   $effect(() => {
@@ -336,9 +363,10 @@
 
         <div class="bk-play">
           <button class="primary-btn" type="button" onclick={playPause}>
-            {playing ? '❚❚ Pauze' : playT >= T_END ? '↺ Nog een keer' : playT > 0 ? '▶ Verder' : '▶ Start'}
+            {playing ? '❚❚ Pauze' : playT >= tEnd && program.given !== 'hand' ? '↺ Nog een keer' : playT > 0 ? '▶ Verder' : '▶ Start'}
           </button>
           <button class="ghost-btn subtle" type="button" onclick={reset} disabled={playT === 0}>Terug naar t = 0</button>
+          <button class="ghost-btn subtle" type="button" onclick={drain} disabled={level < 0.05 || drained !== null || program.id === 'drain'}>Laat leeglopen</button>
           <label class="bk-speed">
             Tempo
             <select bind:value={speed}>
@@ -348,6 +376,12 @@
             </select>
           </label>
         </div>
+        {#if drained}
+          <p class="lab-sub">
+            Vanaf t = {fmt(drainT0!)} ms loopt de emmer leeg met i = −{fmt(drained.I)} mA. Dat duurt Δt = C·v/I =
+            {fmt(drained.tEmpty - drainT0!)} ms.
+          </p>
+        {/if}
         <p class="bk-time">
           t = {fmt(shownT)} ms {scrubT !== null ? '(aangewezen in de grafiek)' : ''}
         </p>
@@ -355,13 +389,14 @@
     </div>
 
     <div class="card">
-      <h3>De grafieken</h3>
+      <h3>De vier grafieken: v, i, p en w</h3>
       <p class="lab-sub">
         Wijs (of tik) een moment aan in de grafiek om de emmer op dat moment te zien. Het gekleurde <span class="bk-q">oppervlak onder i</span>
         is het bijgepompte water Δq. Het driehoekje bij v is de <span class="bk-v">helling dv/dt</span>: die is altijd i/C. Rechts staat
-        dezelfde v-grafiek als lading: q = C·v.
+        dezelfde v-grafiek als lading: q = C·v. Onderaan het <span class="bk-p">vermogen p = v·i</span> en de
+        <span class="bk-w">energie w = ½Cv²</span>: het oppervlak onder p is hoeveel w verandert. Is p negatief, dan daalt w.
       </p>
-      <BucketGraphs given={program.given} samples={run} {playT} {shownT} {C} v0={v0Run} {focus} onScrub={(t) => (scrubT = t)} />
+      <BucketGraphs given={program.given} samples={run} {tEnd} {playT} {shownT} {C} v0={v0Run} {focus} onScrub={(t) => (scrubT = t)} />
     </div>
 
     <div class="card">

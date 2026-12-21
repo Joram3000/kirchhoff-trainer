@@ -11,7 +11,7 @@
 
 /** Height of the rim: above this the bucket overflows (for a real capacitor: breakdown). */
 export const VMAX = 20;
-/** Length of one run, in ms. */
+/** Length of an example, in ms; draining or pumping on makes a run longer. */
 export const T_END = 10;
 /** Time step of a precomputed run, in ms. Breakpoints lie on whole ms, so the trapezoid rule is exact between them. */
 const DT = 0.01;
@@ -56,6 +56,19 @@ export const BUCKET_PROGRAMS: BucketProgram[] = [
     ],
     look:
       'De pomp duwt elke milliseconde even veel water erin, dus het water stijgt steeds even snel: <b>v wordt een rechte lijn</b> met helling i/C. <b>Probeer:</b> maak de emmer twee keer zo breed (C = 8 µF). Dezelfde stroom, maar hoe snel stijgt het water nu?',
+  },
+  {
+    id: 'drain',
+    title: 'Leeglopen (ontladen)',
+    given: 'i',
+    C: 4,
+    v0: 10,
+    points: [
+      [0, -5],
+      [10, -5],
+    ],
+    look:
+      'De stroom is <b>negatief</b>: de pomp haalt elke milliseconde even veel water weg, dus v daalt in een rechte lijn tot de emmer leeg is. Dat duurt <b>Δt = C·v(0)/I</b>: al het water, gedeeld door hoeveel er per ms uit gaat. Het vermogen is nu ook negatief: de condensator <b>geeft zijn energie terug</b>. <b>Probeer:</b> verander C of v(0). Wanneer is de emmer eerder leeg?',
   },
   {
     id: 'block',
@@ -113,6 +126,12 @@ export const BUCKET_PROGRAMS: BucketProgram[] = [
       'Start de tijd en sleep de pompschuif. Hoe harder je pompt, hoe steiler v stijgt. Zet de pomp op 0 en de waterstand (en dus de spanning) blijft staan: een condensator <b>houdt zijn spanning vast</b>. Negatief pompen laat de emmer leeglopen.',
   },
 ];
+
+/**
+ * The constant current (mA, a multiple of 0,5) that empties a bucket at level v
+ * in at most 8 ms.
+ */
+export const drainCurrent = (C: number, v: number) => Math.max(0.5, Math.ceil((C * v) / 8 / 0.5 - 1e-9) * 0.5);
 
 /** Value of a piecewise-linear function; at a jump the later piece counts. */
 export function at(points: [number, number][], t: number): number {
@@ -177,6 +196,26 @@ export function simulate(p: BucketProgram, C: number, v0: number): Sample[] {
     out.push({ t, i: stopped ? 0 : iNow, v });
   }
   return out;
+}
+
+/**
+ * The run up to t0, followed by emptying the bucket with a constant current:
+ * one continuous timeline. Ends just after the bucket is empty.
+ */
+export function drainFrom(samples: Sample[], t0: number, C: number): { samples: Sample[]; I: number; tEmpty: number; tEnd: number } {
+  const start = sampleAt(samples, t0);
+  const I = drainCurrent(C, start.v);
+  const span = (C * start.v) / I;
+  const tEmpty = t0 + span;
+  const tEnd = Math.max(T_END, Math.ceil(tEmpty + 0.5));
+  const n = Math.max(1, Math.ceil(span / 0.05));
+  const tail = Array.from({ length: n + 1 }, (_, k) => ({ t: t0 + span * (k / n), i: -I, v: start.v * (1 - k / n) }));
+  return {
+    samples: [...samples.filter((s) => s.t < t0), start, ...tail, { t: tEmpty, i: 0, v: 0 }, { t: tEnd, i: 0, v: 0 }],
+    I,
+    tEmpty,
+    tEnd,
+  };
 }
 
 /** Interpolated state at time t in a run (samples sorted by t). */
